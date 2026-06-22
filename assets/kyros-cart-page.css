@@ -1,0 +1,80 @@
+/* Kyros cart — 60/40 desktop */
+body.template-cart #MainContent {
+  background: var(--kyros-color-bg, #fafaf8);
+}
+
+@media screen and (min-width: 990px) {
+  body.template-cart #MainContent {
+    display: grid;
+    grid-template-columns: 3fr 2fr;
+    gap: 0;
+    align-items: start;
+  }
+
+  body.template-cart #MainContent > .shopify-section:nth-child(1) {
+    grid-column: 1;
+  }
+
+  body.template-cart #MainContent > .shopify-section:nth-child(2) {
+    grid-column: 2;
+    position: sticky;
+    top: calc(var(--header-height, 80px) + 16px);
+  }
+
+  body.template-cart #MainContent > .shopify-section:nth-child(3) {
+    grid-column: 1 / -1;
+  }
+}
+
+body.template-cart .cart-item__image,
+body.template-cart .cart-items,
+body.template-cart .cart-item {
+  border-radius: 0 !important;
+}
+
+body.template-cart .cart-item__image {
+  width: 80px;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+}
+
+body.template-cart .cart__footer,
+body.template-cart #main-cart-footer .cart__footer {
+  background: var(--kyros-color-bg-alt, #f4f2ee);
+  padding: 32px;
+  border-radius: 0 !important;
+}
+
+body.template-cart .cart__ctas .button,
+body.template-cart #checkout {
+  border-radius: 0 !important;
+  min-height: 52px;
+  background: var(--kyros-color-text, #1c1c1a);
+  color: #fff;
+  font-family: var(--kyros-font-ui, 'DM Sans', sans-serif);
+  font-size: 13px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+body.template-cart .cart__ctas .button:hover {
+  background: var(--kyros-color-accent-dark, #a08b6a);
+}
+
+body.template-cart .underlined-link {
+  font-family: var(--kyros-font-ui, 'DM Sans', sans-serif);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+body.template-cart .cart__contents .cart-items__heading--quantity,
+body.template-cart .cart-items thead {
+  font-family: var(--kyros-font-ui, 'DM Sans', sans-serif);
+}
+
+body.template-cart .cart-item__name {
+  font-family: var(--kyros-font-display, 'Playfair Display', serif);
+  font-size: 16px;
+  font-weight: 400;
+}

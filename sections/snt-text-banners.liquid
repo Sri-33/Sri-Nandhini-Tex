@@ -1,0 +1,242 @@
+{% comment %}
+  SNT — Text Banners (compact, text-only, no images)
+  Up to 3 stacked blocks.
+{% endcomment %}
+
+<section
+  class="snt-text-banners"
+  id="snt-text-banners-{{ section.id }}"
+  aria-label="{{ section.settings.accessibility_label | default: 'Promotional banners' | escape }}"
+  {{ section.shopify_attributes }}
+>
+  {%- for block in section.blocks -%}
+    {%- if block.type == 'banner' -%}
+      {%- liquid
+        assign banner_bg = block.settings.background | default: '#F5EDD8'
+        assign banner_url = block.settings.button_url | default: routes.collections_url
+      -%}
+      <article
+        class="snt-text-banners__item"
+        id="snt-text-banner-{{ block.id }}"
+        style="background-color: {{ banner_bg }};"
+        {{ block.shopify_attributes }}
+      >
+        {%- if block.settings.eyebrow != blank -%}
+          <p class="snt-text-banners__eyebrow">{{ block.settings.eyebrow | escape }}</p>
+        {%- endif -%}
+
+        {%- if block.settings.heading != blank -%}
+          <h2 class="snt-text-banners__heading">{{ block.settings.heading | escape }}</h2>
+        {%- endif -%}
+
+        {%- if block.settings.body != blank -%}
+          <p class="snt-text-banners__body">{{ block.settings.body | escape }}</p>
+        {%- endif -%}
+
+        {%- if block.settings.button_label != blank -%}
+          <a class="snt-text-banners__btn" href="{{ banner_url }}">
+            {{ block.settings.button_label | escape }}
+          </a>
+        {%- endif -%}
+      </article>
+    {%- endif -%}
+  {%- endfor -%}
+</section>
+
+<style>
+  #snt-text-banners-{{ section.id }} .snt-text-banners__item {
+    width: 100%;
+    height: auto;
+    padding: 28px 40px;
+    text-align: center;
+    border-bottom: 1px solid rgba(139, 105, 20, 0.14);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #snt-text-banners-{{ section.id }} .snt-text-banners__item:last-child {
+    border-bottom: none;
+  }
+
+  #snt-text-banners-{{ section.id }} .snt-text-banners__eyebrow {
+    margin: 0 0 4px;
+    font-family: 'Jost', 'Segoe UI', system-ui, sans-serif;
+    font-size: 8px;
+    color: #8B6914;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    font-weight: 500;
+    line-height: 1.2;
+    display: block;
+  }
+
+  #snt-text-banners-{{ section.id }} .snt-text-banners__heading {
+    margin: 0 0 6px;
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 20px;
+    font-weight: 400;
+    color: #1A1A1A;
+    letter-spacing: 0.04em;
+    line-height: 1.2;
+  }
+
+  #snt-text-banners-{{ section.id }} .snt-text-banners__body {
+    margin: 0 auto 12px;
+    max-width: 480px;
+    font-family: 'Jost', 'Segoe UI', system-ui, sans-serif;
+    font-size: 11px;
+    color: #7A7A7A;
+    line-height: 1.6;
+    letter-spacing: 0.02em;
+  }
+
+  #snt-text-banners-{{ section.id }} .snt-text-banners__btn {
+    display: inline-block;
+    padding: 8px 22px;
+    background: #8B6914;
+    color: #FAFAF8;
+    font-family: 'Jost', 'Segoe UI', system-ui, sans-serif;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border-radius: 1px;
+    transition: background 0.2s ease, transform 0.2s ease;
+  }
+
+  #snt-text-banners-{{ section.id }} .snt-text-banners__btn:hover,
+  #snt-text-banners-{{ section.id }} .snt-text-banners__btn:focus-visible {
+    background: #6B5010;
+    transform: translateY(-1px);
+    outline: none;
+  }
+
+  @media screen and (max-width: 767px) {
+    #snt-text-banners-{{ section.id }} .snt-text-banners__item {
+      padding: 18px 20px;
+    }
+
+    #snt-text-banners-{{ section.id }} .snt-text-banners__heading {
+      font-size: 16px;
+    }
+
+    #snt-text-banners-{{ section.id }} .snt-text-banners__body {
+      font-size: 10px;
+      max-width: 100%;
+    }
+
+    #snt-text-banners-{{ section.id }} .snt-text-banners__btn {
+      padding: 7px 16px;
+    }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Text Banners",
+  "tag": "section",
+  "class": "snt-text-banners-section",
+  "max_blocks": 3,
+  "settings": [
+    {
+      "type": "text",
+      "id": "accessibility_label",
+      "label": "Section accessibility label",
+      "default": "Promotional banners"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "banner",
+      "name": "Text banner",
+      "settings": [
+        {
+          "type": "text",
+          "id": "eyebrow",
+          "label": "Eyebrow label",
+          "default": "✦ Sri Nandhini Tex ✦"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Handwoven Silk, Direct from Elampillai"
+        },
+        {
+          "type": "textarea",
+          "id": "body",
+          "label": "Body text",
+          "default": "No middlemen. Real silk. Real prices."
+        },
+        {
+          "type": "text",
+          "id": "button_label",
+          "label": "Button text",
+          "default": "Shop Now"
+        },
+        {
+          "type": "url",
+          "id": "button_url",
+          "label": "Button link"
+        },
+        {
+          "type": "select",
+          "id": "background",
+          "label": "Background",
+          "default": "#F5EDD8",
+          "options": [
+            {
+              "value": "#F5EDD8",
+              "label": "Warm Cream"
+            },
+            {
+              "value": "#F0EBE0",
+              "label": "Sand"
+            },
+            {
+              "value": "#FAFAF8",
+              "label": "Off White"
+            },
+            {
+              "value": "#E8E0D0",
+              "label": "Dark Sand"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Text Banners",
+      "blocks": [
+        {
+          "type": "banner",
+          "settings": {
+            "eyebrow": "✦ Direct From Weavers ✦",
+            "heading": "Elampillai Handwoven Silk",
+            "body": "Every saree woven by hand — no shortcuts, no middlemen.",
+            "button_label": "Explore Collections",
+            "button_url": "/collections/all",
+            "background": "#F5EDD8"
+          }
+        },
+        {
+          "type": "banner",
+          "settings": {
+            "eyebrow": "✦ 214K+ Customers ✦",
+            "heading": "COD Available Pan India",
+            "body": "Pay only when your saree arrives at your door.",
+            "button_label": "Shop Now",
+            "button_url": "/collections/all",
+            "background": "#F0EBE0"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

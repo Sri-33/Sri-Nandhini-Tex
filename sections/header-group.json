@@ -1,0 +1,44 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "name": "t:sections.header.name",
+  "type": "header",
+  "sections": {
+    "announcement-bar": {
+      "type": "announcement-bar",
+      "settings": {
+        "marquee_text": "· COD available · Direct from Elampillai ·",
+        "announcement_text": "Tamil newyear sale on going"
+      }
+    },
+    "header": {
+      "type": "header",
+      "settings": {
+        "home_link_label": "Home",
+        "link_collections": "shopify://collections",
+        "link_new": "shopify://collections/new-arrivals",
+        "offer_collections_label": "Offer Sarees",
+        "link_offer_collections": "https://www.srinandhinitex.com/collections/offer-sarees",
+        "track_order_label": "Track Order",
+        "link_track_order": "https://www.srinandhinitex.com/apps/17TRACK",
+        "link_about": "",
+        "logo_wordmark": "Sri Nandhini Tex",
+        "mobile_center_title": "SRI NANDHINI TEX",
+        "sticky_header_type": "always",
+        "show_line_separator": true,
+        "color_scheme": "scheme-1"
+      }
+    }
+  },
+  "order": [
+    "announcement-bar",
+    "header"
+  ]
+}

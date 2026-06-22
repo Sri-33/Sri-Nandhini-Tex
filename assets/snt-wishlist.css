@@ -1,0 +1,97 @@
+.card-product__image-wrap {
+  position: relative;
+}
+
+.snt-wishlist-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.12);
+  color: #1c1c1a;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.2s ease, color 0.2s ease;
+}
+
+.snt-wishlist-btn:hover {
+  transform: scale(1.08);
+  background: #fff;
+}
+
+.snt-wishlist-btn:focus-visible {
+  outline: 2px solid var(--snt-accent, #c9a96e);
+  outline-offset: 2px;
+}
+
+.snt-wishlist-btn svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  transition: fill 0.2s ease, stroke 0.2s ease;
+}
+
+.snt-wishlist-btn.is-active {
+  color: #d4af37;
+}
+
+.snt-wishlist-btn.is-active svg {
+  fill: #d4af37;
+  stroke: #d4af37;
+}
+
+.snt-wishlist-btn.is-animating {
+  animation: sntWishlistPop 0.32s ease;
+}
+
+@keyframes sntWishlistPop {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.35);
+  }
+  70% {
+    transform: scale(0.9);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Header heart count bubble */
+.kyros-header__icon-btn--wishlist {
+  position: relative;
+}
+
+.snt-wishlist-count {
+  position: absolute;
+  top: -0.1rem;
+  right: -0.05rem;
+  min-width: 1.2rem;
+  height: 1.2rem;
+  padding: 0 0.28rem;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 1.2rem;
+  background: #d4af37;
+  color: #fff;
+  font-size: 0.62rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.snt-wishlist-count.is-visible {
+  display: inline-flex;
+}

@@ -1,0 +1,280 @@
+{%- liquid
+  assign sid = section.id | replace: '_', '' | replace: '-', ''
+  assign columns = section.settings.columns | default: 3
+-%}
+
+<section
+  id="snt-gallery-{{ sid }}"
+  class="snt-gallery"
+  style="--snt-gallery-cols: {{ columns }}; --snt-gallery-gap: {{ section.settings.gap }}px; --snt-gallery-radius: {{ section.settings.corner_radius }}px;"
+>
+  {%- if section.settings.heading != blank or section.settings.subheading != blank -%}
+    <div class="snt-gallery__header">
+      {%- if section.settings.subheading != blank -%}
+        <p class="snt-gallery__eyebrow">{{ section.settings.subheading | escape }}</p>
+      {%- endif -%}
+      {%- if section.settings.heading != blank -%}
+        <h2 class="snt-gallery__title">{{ section.settings.heading | escape }}</h2>
+      {%- endif -%}
+    </div>
+  {%- endif -%}
+
+  {%- if section.blocks.size > 0 -%}
+    <div class="snt-gallery__grid">
+      {%- for block in section.blocks -%}
+        {%- liquid
+          assign has_link = false
+          if block.settings.link != blank
+            assign has_link = true
+          endif
+        -%}
+        {%- capture media -%}
+          {%- if block.settings.image != blank -%}
+            {{
+              block.settings.image
+              | image_url: width: 1200
+              | image_tag:
+                loading: 'lazy',
+                widths: '300, 500, 700, 900, 1200',
+                sizes: '(min-width: 990px) 33vw, 100vw',
+                class: 'snt-gallery__img',
+                alt: block.settings.image.alt | default: block.settings.caption | default: 'Gallery image'
+            }}
+          {%- else -%}
+            {{ 'image' | placeholder_svg_tag: 'snt-gallery__img snt-gallery__img--placeholder' }}
+          {%- endif -%}
+          {%- if block.settings.caption != blank -%}
+            <span class="snt-gallery__caption">{{ block.settings.caption | escape }}</span>
+          {%- endif -%}
+        {%- endcapture -%}
+
+        {%- if has_link -%}
+          <a href="{{ block.settings.link }}" class="snt-gallery__item" {{ block.shopify_attributes }}>
+            {{ media }}
+          </a>
+        {%- else -%}
+          <div class="snt-gallery__item" {{ block.shopify_attributes }}>
+            {{ media }}
+          </div>
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+  {%- endif -%}
+</section>
+
+{%- style -%}
+  #snt-gallery-{{ sid }}.snt-gallery {
+    padding: {{ section.settings.padding_top }}px 20px {{ section.settings.padding_bottom }}px;
+    background: {{ section.settings.background }};
+    max-width: var(--kyros-max-width, 1400px);
+    margin: 0 auto;
+  }
+  #snt-gallery-{{ sid }} .snt-gallery__header {
+    text-align: center;
+    margin-bottom: clamp(24px, 4vw, 44px);
+  }
+  #snt-gallery-{{ sid }} .snt-gallery__eyebrow {
+    font-family: var(--kyros-font-ui, 'DM Sans', sans-serif);
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--snt-accent, #c9a96e);
+    margin: 0 0 10px;
+  }
+  #snt-gallery-{{ sid }} .snt-gallery__title {
+    font-family: var(--kyros-font-display, 'Playfair Display', Georgia, serif);
+    font-size: clamp(24px, 3.5vw, 40px);
+    font-weight: 500;
+    margin: 0;
+    color: {{ section.settings.heading_color }};
+  }
+  #snt-gallery-{{ sid }} .snt-gallery__grid {
+    display: grid;
+    grid-template-columns: repeat(var(--snt-gallery-cols, 3), minmax(0, 1fr));
+    gap: var(--snt-gallery-gap, 16px);
+  }
+  #snt-gallery-{{ sid }} .snt-gallery__item {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    border-radius: var(--snt-gallery-radius, 12px);
+    aspect-ratio: {{ section.settings.image_ratio }};
+    text-decoration: none;
+  }
+  #snt-gallery-{{ sid }} .snt-gallery__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.45s ease;
+  }
+  #snt-gallery-{{ sid }} .snt-gallery__item:hover .snt-gallery__img {
+    transform: scale(1.06);
+  }
+  #snt-gallery-{{ sid }} .snt-gallery__caption {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 28px 16px 14px;
+    font-family: var(--kyros-font-ui, 'DM Sans', sans-serif);
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #fff;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.55), transparent);
+  }
+  @media screen and (max-width: 989px) {
+    #snt-gallery-{{ sid }} .snt-gallery__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media screen and (max-width: 549px) {
+    #snt-gallery-{{ sid }} .snt-gallery__grid {
+      grid-template-columns: {% if section.settings.mobile_single %}1fr{% else %}repeat(2, minmax(0, 1fr)){% endif %};
+    }
+  }
+{%- endstyle -%}
+
+{% schema %}
+{
+  "name": "Photo gallery",
+  "tag": "section",
+  "class": "section-snt-gallery",
+  "settings": [
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Eyebrow text",
+      "default": "Our Collection"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Photo Gallery"
+    },
+    {
+      "type": "range",
+      "id": "columns",
+      "min": 2,
+      "max": 5,
+      "step": 1,
+      "label": "Columns (desktop)",
+      "default": 3
+    },
+    {
+      "type": "checkbox",
+      "id": "mobile_single",
+      "label": "Single column on small phones",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "Image ratio",
+      "options": [
+        { "value": "1 / 1", "label": "Square (1:1)" },
+        { "value": "3 / 4", "label": "Portrait (3:4)" },
+        { "value": "4 / 5", "label": "Portrait (4:5)" },
+        { "value": "4 / 3", "label": "Landscape (4:3)" },
+        { "value": "16 / 9", "label": "Wide (16:9)" }
+      ],
+      "default": "4 / 5"
+    },
+    {
+      "type": "range",
+      "id": "gap",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Gap between images",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "corner_radius",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Corner radius",
+      "default": 12
+    },
+    {
+      "type": "header",
+      "content": "Colors & spacing"
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading color",
+      "default": "#1c1c1a"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "Top padding",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom padding",
+      "default": 60
+    }
+  ],
+  "blocks": [
+    {
+      "type": "image",
+      "name": "Image",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "text",
+          "id": "caption",
+          "label": "Caption (optional)"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link (optional)"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 12,
+  "presets": [
+    {
+      "name": "Photo gallery",
+      "blocks": [
+        { "type": "image" },
+        { "type": "image" },
+        { "type": "image" },
+        { "type": "image" },
+        { "type": "image" },
+        { "type": "image" }
+      ]
+    }
+  ]
+}
+{% endschema %}

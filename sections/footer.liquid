@@ -1,0 +1,835 @@
+{%- liquid
+  assign marquee_lines = section.settings.marquee_items | newline_to_br | split: '<br />'
+  assign payment_labels = section.settings.payment_text_badges | split: ','
+  assign footer_newsletter_id = 'FooterNewsletter-' | append: section.id
+  assign footer_help_block = null
+  assign footer_about_block = null
+  for block in section.blocks
+    case block.type
+      when 'footer_help'
+        assign footer_help_block = block
+      when 'footer_about'
+        assign footer_about_block = block
+    endcase
+  endfor
+-%}
+
+<footer class="kyros-footer-v2" id="footer-{{ section.id }}">
+  {%- if section.settings.show_marquee -%}
+    <div class="kyros-footer-v2__marquee-strip" aria-hidden="true">
+      <div class="kyros-footer-v2__marquee-track">
+        {%- for i in (1..2) -%}
+          {%- for line in marquee_lines -%}
+            {%- assign phrase = line | strip -%}
+            {%- if phrase != '' -%}
+              <span class="kyros-footer-v2__marquee-text">{{ phrase | escape }}</span>
+              <span class="kyros-footer-v2__marquee-dot">◆</span>
+            {%- endif -%}
+          {%- endfor -%}
+        {%- endfor -%}
+      </div>
+    </div>
+  {%- endif -%}
+
+  <div class="kyros-footer-v2__main">
+    <div class="kyros-footer-v2__col kyros-footer-v2__col--brand">
+      {%- if settings.logo != blank -%}
+        {%- assign footer_logo_alt = settings.logo.alt | default: shop.name | escape -%}
+        {%- assign footer_logo_w = settings.logo_width | default: 130 | times: 1.15 | round -%}
+        <a
+          href="{{ routes.root_url }}"
+          class="kyros-footer-v2__logo-img-link"
+          style="--footer-logo-max: {{ footer_logo_w }}px;"
+        >
+          {{
+            settings.logo
+            | image_url: width: 400
+            | image_tag:
+              class: 'kyros-footer-v2__logo-img',
+              widths: '130, 180, 240, 320, 400',
+              alt: footer_logo_alt,
+              loading: 'lazy',
+              sizes: '(max-width: 749px) 55vw, 200px'
+          }}
+        </a>
+      {%- else -%}
+        <span class="kyros-footer-v2__logo-text">{{ section.settings.logo_wordmark | escape }}</span>
+      {%- endif -%}
+      {%- assign footer_logo_sub = section.settings.logo_sub | strip -%}
+      {%- if footer_logo_sub != blank -%}
+        <span class="kyros-footer-v2__logo-sub">{{ footer_logo_sub | escape }}</span>
+      {%- endif -%}
+      <div class="kyros-footer-v2__gold-rule" aria-hidden="true">
+        <div class="kyros-footer-v2__gold-diamond"></div>
+      </div>
+      {%- if section.settings.tagline != blank -%}
+        <p class="kyros-footer-v2__tagline">{{ section.settings.tagline | newline_to_br }}</p>
+      {%- endif -%}
+
+      <div class="kyros-footer-v2__social-row">
+        {%- if settings.social_instagram_link != blank -%}
+          <a href="{{ settings.social_instagram_link }}" class="kyros-footer-v2__social-link" aria-label="Instagram">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+          </a>
+        {%- endif -%}
+        {%- if settings.social_facebook_link != blank -%}
+          <a href="{{ settings.social_facebook_link }}" class="kyros-footer-v2__social-link" aria-label="Facebook">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+          </a>
+        {%- endif -%}
+        {%- if settings.social_pinterest_link != blank -%}
+          <a href="{{ settings.social_pinterest_link }}" class="kyros-footer-v2__social-link" aria-label="Pinterest">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C5.373 0 0 5.373 0 12c0 5.084 3.163 9.426 7.627 11.174-.105-.949-.2-2.405.042-3.441.218-.937 1.407-5.965 1.407-5.965s-.359-.719-.359-1.782c0-1.668.967-2.914 2.171-2.914 1.023 0 1.518.769 1.518 1.69 0 1.029-.655 2.568-.994 3.995-.283 1.194.599 2.169 1.777 2.169 2.133 0 3.772-2.249 3.772-5.495 0-2.873-2.064-4.882-5.012-4.882-3.414 0-5.418 2.561-5.418 5.207 0 1.031.397 2.138.893 2.738a.36.36 0 0 1 .083.345l-.333 1.36c-.053.22-.174.267-.402.161-1.499-.698-2.436-2.889-2.436-4.649 0-3.785 2.75-7.262 7.929-7.262 4.163 0 7.398 2.967 7.398 6.931 0 4.136-2.607 7.464-6.227 7.464-1.216 0-2.359-.632-2.75-1.378l-.748 2.853c-.271 1.043-1.002 2.35-1.492 3.146C9.57 23.812 10.763 24 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0z"/></svg>
+          </a>
+        {%- endif -%}
+        {%- if settings.social_youtube_link != blank -%}
+          <a href="{{ settings.social_youtube_link }}" class="kyros-footer-v2__social-link" aria-label="YouTube">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.495 6.205a3.007 3.007 0 0 0-2.088-2.088c-1.87-.501-9.396-.501-9.396-.501s-7.507-.01-9.396.501A3.007 3.007 0 0 0 .527 6.205a31.247 31.247 0 0 0-.522 5.805 31.247 31.247 0 0 0 .522 5.783 3.007 3.007 0 0 0 2.088 2.088c1.868.502 9.396.502 9.396.502s7.506 0 9.396-.502a3.007 3.007 0 0 0 2.088-2.088 31.247 31.247 0 0 0 .5-5.783 31.247 31.247 0 0 0-.5-5.805zM9.609 15.601V8.408l6.264 3.602z"/></svg>
+          </a>
+        {%- endif -%}
+      </div>
+
+      {%- if section.settings.show_newsletter -%}
+        <p class="kyros-footer-v2__newsletter-label">{{ section.settings.newsletter_label | escape }}</p>
+        {% form 'customer', id: footer_newsletter_id, class: 'kyros-footer-v2__newsletter-form' %}
+          <input type="hidden" name="contact[tags]" value="newsletter">
+          <input
+            type="email"
+            name="contact[email]"
+            class="kyros-footer-v2__newsletter-input"
+            value="{{ form.email }}"
+            aria-required="true"
+            autocorrect="off"
+            autocapitalize="off"
+            autocomplete="email"
+            placeholder="{{ section.settings.newsletter_placeholder | escape }}"
+            required
+          >
+          <button type="submit" class="kyros-footer-v2__newsletter-btn">{{ section.settings.newsletter_button | escape }}</button>
+          {%- if form.posted_successfully? -%}
+            <p class="kyros-footer-v2__newsletter-success" role="status">{{ 'newsletter.success' | t }}</p>
+          {%- endif -%}
+        {% endform %}
+      {%- endif -%}
+    </div>
+
+    <div class="kyros-footer-v2__col">
+      <div{% if footer_help_block %} {{ footer_help_block.shopify_attributes }}{% endif %}>
+        <span class="kyros-footer-v2__col-heading">
+          {%- if footer_help_block -%}
+            {{- footer_help_block.settings.heading | escape -}}
+          {%- else -%}
+            Help
+          {%- endif -%}
+        </span>
+        <ul class="kyros-footer-v2__links">
+          <li><a href="/policies/shipping-policy">Shipping Policy</a></li>
+          <li><a href="/policies/refund-policy">Returns & Exchange</a></li>
+          <li><a href="/pages/track-order">Track Your Order</a></li>
+          <li><a href="/pages/size-guide">Size Guide</a></li>
+          <li><a href="/pages/faq">FAQ</a></li>
+        </ul>
+      </div>
+      <div{% if footer_about_block %} {{ footer_about_block.shopify_attributes }}{% endif %}>
+        <span class="kyros-footer-v2__col-heading kyros-footer-v2__col-heading--spaced">
+          {%- if footer_about_block -%}
+            {{- footer_about_block.settings.heading | escape -}}
+          {%- else -%}
+            About
+          {%- endif -%}
+        </span>
+        <ul class="kyros-footer-v2__links">
+          <li><a href="/pages/our-story">Our Story</a></li>
+          <li><a href="/pages/sustainability">Sustainability</a></li>
+          <li><a href="/pages/press">Press</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="kyros-footer-v2__col">
+      <span class="kyros-footer-v2__col-heading">{{ section.settings.contact_heading | escape }}</span>
+      {%- if section.settings.contact_address != blank -%}
+        <div class="kyros-footer-v2__contact">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+          <div class="kyros-footer-v2__contact-text rte">{{ section.settings.contact_address }}</div>
+        </div>
+      {%- endif -%}
+      {%- if section.settings.contact_email != blank -%}
+        <div class="kyros-footer-v2__contact">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+          <p class="kyros-footer-v2__contact-text">
+            <a href="mailto:{{ section.settings.contact_email | escape }}">{{ section.settings.contact_email | escape }}</a>
+          </p>
+        </div>
+      {%- endif -%}
+      {%- if section.settings.contact_phone != blank -%}
+        <div class="kyros-footer-v2__contact">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+          <p class="kyros-footer-v2__contact-text">
+            <a href="tel:{{ section.settings.contact_phone | replace: ' ', '' | escape }}">{{ section.settings.contact_phone | escape }}</a>
+          </p>
+        </div>
+      {%- endif -%}
+      {%- if section.settings.whatsapp_url != blank -%}
+        <a href="{{ section.settings.whatsapp_url }}" class="kyros-footer-v2__whatsapp" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          <span>{{ section.settings.whatsapp_label | escape }}</span>
+        </a>
+      {%- endif -%}
+    </div>
+  </div>
+
+  {%- for block in section.blocks -%}
+    {%- case block.type -%}
+      {%- when '@app' -%}
+        <div class="kyros-footer-v2__app page-width" {{ block.shopify_attributes }}>
+          {% render block %}
+        </div>
+    {%- endcase -%}
+  {%- endfor -%}
+
+  <div class="kyros-footer-v2__bottom">
+    <p class="kyros-footer-v2__copyright">{{ section.settings.copyright | escape }}</p>
+    <nav class="kyros-footer-v2__bottom-links" aria-label="Legal">
+      <a href="/policies/privacy-policy">Privacy Policy</a>
+      <a href="/policies/terms-of-service">Terms of Service</a>
+      <a href="/policies/refund-policy">Refund Policy</a>
+    </nav>
+    {%- if section.settings.show_shopify_payment_icons or section.settings.show_text_payment_badges -%}
+      <div class="kyros-footer-v2__payments">
+        {%- if section.settings.show_shopify_payment_icons -%}
+          {%- for type in shop.enabled_payment_types -%}
+            <span class="kyros-footer-v2__pay-svg">{{ type | payment_type_svg_tag: class: 'kyros-footer-v2__pay-icon' }}</span>
+          {%- endfor -%}
+        {%- endif -%}
+        {%- if section.settings.show_text_payment_badges -%}
+          {%- for label in payment_labels -%}
+            {%- assign pl = label | strip -%}
+            {%- if pl != '' -%}
+              <span class="kyros-footer-v2__pay-badge">{{ pl | escape }}</span>
+            {%- endif -%}
+          {%- endfor -%}
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+  </div>
+</footer>
+
+<style>
+  #footer-{{ section.id }} {
+    --kf-noir: var(--snt-footer-bg, #0d0d0d);
+    --kf-gold: var(--snt-footer-accent, #c9a84c);
+    --kf-gold-lt: color-mix(in srgb, var(--snt-footer-accent, #e2c87a) 75%, #fff);
+    --kf-ivory: var(--snt-footer-text, #faf7f2);
+    --kf-line: color-mix(in srgb, var(--snt-footer-accent, #c9a84c) 18%, transparent);
+    --kf-serif: var(--snt-font-heading, 'Cormorant Garamond', Georgia, serif);
+    --kf-sans: var(--snt-font-body, 'Raleway', sans-serif);
+    background: var(--kf-noir);
+    color: var(--kf-ivory);
+    font-family: var(--kf-sans);
+    overflow: hidden;
+    position: relative;
+  }
+  #footer-{{ section.id }}::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    opacity: 0.35;
+    pointer-events: none;
+    z-index: 0;
+  }
+  #footer-{{ section.id }} > * {
+    position: relative;
+    z-index: 1;
+  }
+  #footer-{{ section.id }} .kyros-footer-v2__marquee-strip {
+    border-bottom: 1px solid var(--kf-line);
+    padding: 14px 0;
+    overflow: hidden;
+  }
+  #footer-{{ section.id }} .kyros-footer-v2__marquee-track {
+    display: inline-flex;
+    animation: kyros-marquee-{{ section.id }} 28s linear infinite;
+    gap: 0;
+    white-space: nowrap;
+  }
+  @keyframes kyros-marquee-{{ section.id }} {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+  #footer-{{ section.id }} .kyros-footer-v2__marquee-text {
+    font-family: var(--kf-serif);
+    font-style: italic;
+    font-weight: 300;
+    font-size: 13px;
+    color: var(--kf-gold);
+    letter-spacing: 0.06em;
+    opacity: 0.7;
+    padding: 0 48px;
+  }
+  #footer-{{ section.id }} .kyros-footer-v2__marquee-dot {
+    color: var(--kf-gold);
+    opacity: 0.4;
+    padding: 0;
+    font-style: normal;
+    font-size: 6px;
+    align-self: center;
+  }
+  #footer-{{ section.id }} .kyros-footer-v2__main {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 32px;
+    padding: 40px 20px 32px;
+    border-bottom: 1px solid var(--kf-line);
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+  /* Tablet & wide mobile — brand on top, then 2 columns: links | contact */
+  @media screen and (min-width: 480px) and (max-width: 900px) {
+    #footer-{{ section.id }} .kyros-footer-v2__main {
+      grid-template-columns: 1fr 1fr;
+      gap: 36px 28px;
+      padding: 44px 28px 36px;
+    }
+    #footer-{{ section.id }} .kyros-footer-v2__col--brand {
+      grid-column: 1 / -1;
+    }
+    /* Help + About sit side-by-side INSIDE the links col */
+    #footer-{{ section.id }} .kyros-footer-v2__col:nth-child(2) {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+    #footer-{{ section.id }} .kyros-footer-v2__col-heading--spaced {
+      margin-top: 0;
+    }
+  }
+  /* Narrow mobile — single column, but tighten spacing */
+  @media screen and (max-width: 479px) {
+    #footer-{{ section.id }} .kyros-footer-v2__col {
+      display: grid;
+      gap: 24px;
+    }
+    #footer-{{ section.id }} .kyros-footer-v2__col:nth-child(2) {
+      grid-template-columns: 1fr 1fr;
+      align-items: start;
+    }
+    #footer-{{ section.id }} .kyros-footer-v2__col-heading--spaced {
+      margin-top: 0;
+    }
+  }
+  @media screen and (min-width: 901px) {
+    #footer-{{ section.id }} .kyros-footer-v2__main {
+      grid-template-columns: 1.6fr 1fr 1fr;
+      gap: 0;
+      padding: 72px 80px 56px;
+    }
+    #footer-{{ section.id }} .kyros-footer-v2__col {
+      padding-right: 48px;
+    }
+    #footer-{{ section.id }} .kyros-footer-v2__col:not(:first-child) {
+      border-left: 1px solid var(--kf-line);
+      padding-left: 48px;
+      padding-right: 0;
+    }
+    #footer-{{ section.id }} .kyros-footer-v2__col:last-child {
+      padding-right: 0;
+    }
+  }
+  #footer-{{ section.id }} .kyros-footer-v2__logo-img-link {
+    display: inline-block;
+    line-height: 0;
+    margin-bottom: 16px;
+    text-decoration: none;
+  }
+  #footer-{{ section.id }} .kyros-footer-v2__logo-img {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: min(var(--footer-logo-max, 180px), 55vw);
+    max-height: 72px;
+    object-fit: contain;
+  }
+  #footer-{{ section.id }} .kyros-footer-v2__logo-text {
+    font-family: var(--kf-serif);
+    font-size: 32px;
+    font-weight: 300;
+    letter-spacing: 0.22em;
+    color: var(--kf-gold);
+    text-transform: uppercase;
+    line-height: 1;
+    display: block;
+    margin-bottom: 4px;
+  }
+  #footer-{{ section.id }} .kyros-footer-v2__logo-sub {
+    font-family: var(--kf-sans);
+    font-size: 9px;
+    font-weight: 200;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--kf-ivory);
+    opacity: 0.4;
+    display: block;
+    margin-bottom: 24px;
+  }
+  #footer-{{ section.id }} .kyros-footer-v2__gold-rule {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 22px;
+  }
+  #footer-{{ section.id }} .kyros-footer-v2__gold-rule::before,
+  #footer-{{ section.id }} .kyros-footer-v2__gold-rule::after {
+    content: '';
+    flex: 1;
+    height: 0.5px;
+    background: var(--kf-gold);
+    opacity: 0.35;
+  }
+  #footer-{{ section.id }} .kyros-footer-v2__gold-diamond {
+    width: 6px;
+    height: 6px;
+    background: var(--kf-gold);
+    transform: rotate(45deg);
+    opacity: 0.6;
+    flex-shrink: 0;
+  }
+  #footer-{{ section.id }} .kyros-footer-v2__tagline {
+    font-family: var(--kf-serif);
+    font-style: italic;
+    font-size: 15px;
+    font-weight: 300;
+    color: var(--kf-ivory);
+    opacity: 0.55;
+    line-height: 1.7;
+    margin: 0 0 28px;
+    max-width: 240px;
+  }
+  #footer-{{ section.id }} .kyros-footer-v2__social-row {
+    display: flex;
+    gap: 14px;
+    margin-bottom: 32px;
+    flex-wrap: wrap;
+  }
+  #footer-{{ section.id }} .kyros-footer-v2__social-link {
+    width: 36px;
+    height: 36px;
+    border: 0.5px solid rgba(201, 168, 76, 0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    transition: border-color 0.3s, background 0.3s;
+  }
+  #footer-{{ section.id }} .kyros-footer-v2__social-link:hover {
+    border-color: var(--kf-gold);
+    background: rgba(201, 168, 76, 0.08);
+  }
+  #footer-{{ section.id }} .kyros-footer-v2__social-link svg {
+    width: 15px;
+    height: 15px;
+    fill: var(--kf-gold);
+    opacity: 0.7;
+    transition: opacity 0.3s;
+  }
+  #footer-{{ section.id }} .kyros-footer-v2__social-link:hover svg {
+    opacity: 1;
+  }
+  #footer-{{ section.id }} .kyros-footer-v2__newsletter-label {
+    font-size: 9px;
+    font-weight: 300;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--kf-ivory);
+    opacity: 0.4;
+    margin: 0 0 10px;
+  }
+  #footer-{{ section.id }} .kyros-footer-v2__newsletter-form {
+    display: flex;
+    border: 0.5px solid rgba(201, 168, 76, 0.25);
+    overflow: hidden;
+    max-width: 320px;
+  }
+  #footer-{{ section.id }} .kyros-footer-v2__newsletter-input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    padding: 10px 14px;
+    font-family: var(--kf-sans);
+    font-size: 12px;
+    font-weight: 200;
+    color: var(--kf-ivory);
+    letter-spacing: 0.06em;
+    border-radius: 0;
+    min-width: 0;
+  }
+  #footer-{{ section.id }} .kyros-footer-v2__newsletter-input::placeholder {
+    color: var(--kf-ivory);
+    opacity: 0.25;
+  }
+  #footer-{{ section.id }} .kyros-footer-v2__newsletter-btn {
+    background: var(--kf-gold);
+    border: none;
+    padding: 10px 16px;
+    cursor: pointer;
+    font-family: var(--kf-sans);
+    font-size: 9px;
+    font-weight: 400;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--kf-noir);
+    transition: background 0.2s;
+    white-space: nowrap;
+  }
+  #footer-{{ section.id }} .kyros-footer-v2__newsletter-btn:hover {
+    background: var(--kf-gold-lt);
+  }
+  #footer-{{ section.id }} .kyros-footer-v2__newsletter-form {
+    flex-wrap: wrap;
+  }
+  #footer-{{ section.id }} .kyros-footer-v2__newsletter-success {
+    flex-basis: 100%;
+    font-size: 11px;
+    margin: 8px 0 0;
+    opacity: 0.65;
+    color: var(--kf-gold);
+  }
+  #footer-{{ section.id }} .kyros-footer-v2__col-heading {
+    font-family: var(--kf-sans);
+    font-size: 9px;
+    font-weight: 300;
+    letter-spacing: 0.26em;
+    text-transform: uppercase;
+    color: var(--kf-gold);
+    opacity: 0.65;
+    margin: 0 0 22px;
+    display: block;
+  }
+  #footer-{{ section.id }} .kyros-footer-v2__col-heading--spaced {
+    margin-top: 28px;
+  }
+  #footer-{{ section.id }} .kyros-footer-v2__links {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  #footer-{{ section.id }} .kyros-footer-v2__links li {
+    margin-bottom: 11px;
+  }
+  #footer-{{ section.id }} .kyros-footer-v2__links a {
+    font-family: var(--kf-sans);
+    font-size: 13px;
+    font-weight: 200;
+    color: var(--kf-ivory);
+    opacity: 0.55;
+    text-decoration: none;
+    letter-spacing: 0.04em;
+    transition: opacity 0.2s, letter-spacing 0.3s;
+    display: inline-block;
+  }
+  #footer-{{ section.id }} .kyros-footer-v2__links a:hover {
+    opacity: 1;
+    letter-spacing: 0.06em;
+  }
+  #footer-{{ section.id }} .kyros-footer-v2__contact {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  #footer-{{ section.id }} .kyros-footer-v2__contact svg {
+    width: 13px;
+    height: 13px;
+    flex-shrink: 0;
+    fill: var(--kf-gold);
+    opacity: 0.5;
+    margin-top: 2px;
+  }
+  #footer-{{ section.id }} .kyros-footer-v2__contact-text {
+    font-size: 12px;
+    font-weight: 200;
+    color: var(--kf-ivory);
+    opacity: 0.5;
+    letter-spacing: 0.03em;
+    line-height: 1.6;
+    margin: 0;
+  }
+  #footer-{{ section.id }} .kyros-footer-v2__contact-text a {
+    color: var(--kf-ivory);
+    opacity: 0.5;
+    text-decoration: none;
+  }
+  #footer-{{ section.id }} .kyros-footer-v2__contact-text a:hover {
+    opacity: 0.85;
+  }
+  #footer-{{ section.id }} .kyros-footer-v2__whatsapp {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 20px;
+    border: 0.5px solid rgba(201, 168, 76, 0.3);
+    padding: 9px 18px;
+    text-decoration: none;
+    transition: border-color 0.3s, background 0.3s;
+  }
+  #footer-{{ section.id }} .kyros-footer-v2__whatsapp:hover {
+    border-color: var(--kf-gold);
+    background: rgba(201, 168, 76, 0.06);
+  }
+  #footer-{{ section.id }} .kyros-footer-v2__whatsapp svg {
+    width: 14px;
+    height: 14px;
+    fill: #25d366;
+  }
+  #footer-{{ section.id }} .kyros-footer-v2__whatsapp span {
+    font-size: 10px;
+    font-weight: 300;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--kf-ivory);
+    opacity: 0.65;
+  }
+  #footer-{{ section.id }} .kyros-footer-v2__bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 22px 32px;
+    flex-wrap: wrap;
+    gap: 16px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+  @media screen and (min-width: 901px) {
+    #footer-{{ section.id }} .kyros-footer-v2__bottom {
+      padding: 22px 80px;
+    }
+  }
+  #footer-{{ section.id }} .kyros-footer-v2__copyright {
+    font-size: 11px;
+    font-weight: 200;
+    color: var(--kf-ivory);
+    opacity: 0.3;
+    letter-spacing: 0.06em;
+    margin: 0;
+  }
+  #footer-{{ section.id }} .kyros-footer-v2__bottom-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 28px;
+  }
+  #footer-{{ section.id }} .kyros-footer-v2__bottom-links a {
+    font-size: 11px;
+    font-weight: 200;
+    color: var(--kf-ivory);
+    opacity: 0.3;
+    text-decoration: none;
+    letter-spacing: 0.08em;
+    transition: opacity 0.2s;
+  }
+  #footer-{{ section.id }} .kyros-footer-v2__bottom-links a:hover {
+    opacity: 0.7;
+  }
+  #footer-{{ section.id }} .kyros-footer-v2__payments {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  #footer-{{ section.id }} .kyros-footer-v2__pay-badge {
+    font-size: 9px;
+    font-weight: 400;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--kf-noir);
+    background: rgba(250, 247, 242, 0.12);
+    border: 0.5px solid rgba(250, 247, 242, 0.15);
+    padding: 4px 9px;
+    opacity: 0.6;
+  }
+  #footer-{{ section.id }} .kyros-footer-v2__pay-icon {
+    height: 22px;
+    width: auto;
+    opacity: 0.55;
+    filter: grayscale(0.2) brightness(1.4);
+  }
+  #footer-{{ section.id }} .kyros-footer-v2__app {
+    padding: 24px 32px 0;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #footer-{{ section.id }} .kyros-footer-v2__marquee-track {
+      animation: none;
+    }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Footer",
+  "class": "section",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_marquee",
+      "label": "Show scrolling marquee strip",
+      "default": true
+    },
+    {
+      "type": "textarea",
+      "id": "marquee_items",
+      "label": "Marquee phrases (one per line)",
+      "default": "Where Elegance meets tradition\nSri Nandhini Tex\nHandpicked textiles\nNew arrivals\nComplimentary shipping on qualifying orders"
+    },
+    {
+      "type": "text",
+      "id": "logo_wordmark",
+      "label": "Logo wordmark",
+      "default": "Sri Nandhini Tex"
+    },
+    {
+      "type": "text",
+      "id": "logo_sub",
+      "label": "Logo subtitle",
+      "default": "CLOTHING"
+    },
+    {
+      "type": "textarea",
+      "id": "tagline",
+      "label": "Tagline",
+      "default": "Where Elegance meets tradition"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_newsletter",
+      "label": "Show newsletter signup",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "newsletter_label",
+      "label": "Newsletter label",
+      "default": "Subscribe for new arrivals"
+    },
+    {
+      "type": "text",
+      "id": "newsletter_placeholder",
+      "label": "Email placeholder",
+      "default": "Your email address"
+    },
+    {
+      "type": "text",
+      "id": "newsletter_button",
+      "label": "Newsletter button",
+      "default": "Join"
+    },
+    {
+      "type": "text",
+      "id": "contact_heading",
+      "label": "Contact column heading",
+      "default": "Contact"
+    },
+    {
+      "type": "richtext",
+      "id": "contact_address",
+      "label": "Address",
+      "default": "<p>Chennai, Tamil Nadu<br>India — 600 001</p>"
+    },
+    {
+      "type": "text",
+      "id": "contact_email",
+      "label": "Email",
+      "default": "hello@srinandhinitex.com"
+    },
+    {
+      "type": "text",
+      "id": "contact_phone",
+      "label": "Phone",
+      "default": "+91 98765 43210"
+    },
+    {
+      "type": "url",
+      "id": "whatsapp_url",
+      "label": "WhatsApp URL"
+    },
+    {
+      "type": "text",
+      "id": "whatsapp_label",
+      "label": "WhatsApp button label",
+      "default": "Chat on WhatsApp"
+    },
+    {
+      "type": "text",
+      "id": "copyright",
+      "label": "Copyright",
+      "default": "© 2025 Sri Nandhini Tex. All rights reserved."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_shopify_payment_icons",
+      "label": "Show Shopify payment SVGs",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_text_payment_badges",
+      "label": "Show text payment badges",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "payment_text_badges",
+      "label": "Payment badges (comma-separated)",
+      "default": "Visa, Mastercard, UPI, COD, Razorpay"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "footer_help",
+      "name": "Help menu",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Help"
+        }
+      ]
+    },
+    {
+      "type": "footer_about",
+      "name": "About menu",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "About"
+        }
+      ]
+    },
+    {
+      "type": "@app"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Footer",
+      "blocks": [
+        {
+          "type": "footer_help"
+        },
+        {
+          "type": "footer_about"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,120 @@
+.snt-payment-selector {
+  margin-bottom: 1.5rem;
+  padding: 1.25rem;
+  border: 1px solid rgb(var(--color-foreground) / 0.12);
+  border-radius: 0.6rem;
+  background: rgb(var(--color-background));
+}
+
+.snt-payment-selector__heading {
+  font-size: 1.4rem;
+  margin: 0 0 1rem;
+  font-weight: 600;
+}
+
+.snt-payment-selector__fieldset {
+  border: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.snt-payment-card {
+  display: block;
+  cursor: pointer;
+  margin: 0;
+}
+
+.snt-payment-card__input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.snt-payment-card__body {
+  display: block;
+  padding: 1rem 1.1rem;
+  border: 2px solid rgb(var(--color-foreground) / 0.15);
+  border-radius: 0.5rem;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.snt-payment-card__input:focus-visible + .snt-payment-card__body {
+  outline: 2px solid rgb(var(--color-foreground));
+  outline-offset: 2px;
+}
+
+.snt-payment-card__input:checked + .snt-payment-card__body {
+  border-color: var(--snt-primary, #000000);
+  box-shadow: 0 0 0 1px var(--snt-primary, #000000);
+}
+
+.snt-payment-card__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.snt-payment-card__title {
+  font-weight: 600;
+  font-size: 1.05rem;
+}
+
+.snt-payment-card__badge {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.25rem;
+  background: #0a0a0a;
+  color: #fff;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+}
+
+.snt-payment-card__sub {
+  display: block;
+  font-size: 0.88rem;
+  opacity: 0.8;
+  margin-top: 0.25rem;
+}
+
+.snt-payment-card__totals {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid rgb(var(--color-foreground) / 0.1);
+}
+
+.snt-payment-card__line {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem;
+  font-size: 0.92rem;
+}
+
+.snt-payment-card__hint {
+  display: block;
+  margin-top: 0.35rem;
+  opacity: 0.75;
+}
+
+.snt-payment-selector__fineprint {
+  margin: 0.85rem 0 0;
+  opacity: 0.8;
+  max-width: 52ch;
+}
+
+.drawer__footer .snt-payment-selector {
+  margin-bottom: 1rem;
+}
+
+.product-form .snt-payment-selector {
+  margin-bottom: 1rem;
+}

@@ -1,0 +1,93 @@
+{% comment %}
+  SNT COD / Prepaid selector — render on cart footer, cart drawer, or product page.
+  Accepts:
+  - context: 'cart' | 'drawer' | 'product'
+  - section_id: optional, for product JS hooks
+{% endcomment %}
+{%- unless settings.snt_cod_enabled and settings.snt_cod_webhook_url != blank -%}
+  {% comment %} No-op if not configured {% endcomment %}
+{%- else -%}
+  {%- liquid
+    assign ship_rs = settings.snt_cod_shipping_rupees | default: 150
+    assign ship_minor = ship_rs | times: 100
+    assign saree_minor = cart.items_subtotal_price
+    if context == 'product' and product != blank
+      assign saree_minor = product.selected_or_first_available_variant.price
+    endif
+    assign prepaid_minor = saree_minor | plus: ship_minor
+    assign pm_cart = 'snt_pm_cart'
+    assign pm_drawer = 'snt_pm_drawer'
+    assign pm_product = 'snt_pm_product'
+    assign name_key = pm_cart
+    if context == 'drawer'
+      assign name_key = pm_drawer
+    elsif context == 'product'
+      assign name_key = pm_product
+    endif
+  -%}
+  <div
+    class="snt-payment-selector"
+    data-snt-payment-root
+    data-snt-context="{{ context }}"
+    {% if context == 'product' and section_id %}
+      data-snt-product-section="{{ section_id }}"
+    {% endif %}
+  >
+    <p class="snt-payment-selector__heading">Payment method</p>
+    <fieldset class="snt-payment-selector__fieldset">
+      <legend class="visually-hidden">Choose prepaid or COD</legend>
+
+      <label class="snt-payment-card snt-payment-card--prepaid">
+        <input
+          type="radio"
+          name="{{ name_key }}"
+          value="prepaid"
+          class="snt-payment-card__input"
+          checked
+        >
+        <span class="snt-payment-card__body">
+          <span class="snt-payment-card__row">
+            <span class="snt-payment-card__title">Pay Online — Full Amount</span>
+            <span class="snt-payment-card__badge">RECOMMENDED</span>
+          </span>
+          <span class="snt-payment-card__sub">UPI / Card / Net Banking</span>
+          <span class="snt-payment-card__totals">
+            <span class="snt-payment-card__line snt-payment-card__line--prepaid-total">
+              <span>Total (estimate)</span>
+              <strong data-snt-prepaid-total>{{ prepaid_minor | money_with_currency }}</strong>
+            </span>
+            <span class="snt-payment-card__hint caption">Saree + shipping (₹{{ ship_rs }} estimated shipping)</span>
+          </span>
+        </span>
+      </label>
+
+      <label class="snt-payment-card snt-payment-card--cod">
+        <input
+          type="radio"
+          name="{{ name_key }}"
+          value="cod"
+          class="snt-payment-card__input"
+        >
+        <span class="snt-payment-card__body">
+          <span class="snt-payment-card__row">
+            <span class="snt-payment-card__title">Cash on Delivery</span>
+          </span>
+          <span class="snt-payment-card__sub">Pay shipping now, saree amount at delivery</span>
+          <span class="snt-payment-card__totals">
+            <span class="snt-payment-card__line">
+              <span>Shipping (pay now)</span>
+              <strong data-snt-cod-shipping>{{ ship_minor | money }}</strong>
+            </span>
+            <span class="snt-payment-card__line">
+              <span>At door</span>
+              <strong data-snt-cod-collect>{{ saree_minor | money_with_currency }}</strong>
+            </span>
+          </span>
+        </span>
+      </label>
+    </fieldset>
+    <p class="snt-payment-selector__fineprint caption" role="note">
+      COD orders are completed via a secure checkout link. You pay only the shipping amount online; the balance is collected in cash when your saree is delivered.
+    </p>
+  </div>
+{%- endunless -%}

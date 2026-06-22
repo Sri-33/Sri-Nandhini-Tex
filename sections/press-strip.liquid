@@ -1,0 +1,65 @@
+<section class="kyros-press">
+  <p class="kyros-press__label">{{ section.settings.label | escape }}</p>
+  <div class="kyros-press__row">
+    {%- assign names = section.settings.publications | split: '·' -%}
+    {%- for name in names -%}
+      {%- assign n = name | strip -%}
+      {%- if n != '' -%}
+        <span class="kyros-press__name">{{ n }}</span>
+      {%- endif -%}
+    {%- endfor -%}
+  </div>
+</section>
+
+<style>
+  .kyros-press {
+    background: var(--kyros-color-bg-alt, #f4f2ee);
+    padding: 32px 40px;
+    text-align: center;
+  }
+  .kyros-press__label {
+    font-family: var(--kyros-font-ui, 'DM Sans', sans-serif);
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--kyros-color-text-light, #b8b5b0);
+    margin: 0 0 20px;
+  }
+  .kyros-press__row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 16px 32px;
+  }
+  .kyros-press__name {
+    font-family: var(--kyros-font-display, 'Playfair Display', serif);
+    font-size: 18px;
+    font-style: italic;
+    font-weight: 400;
+    color: var(--kyros-color-text-light, #b8b5b0);
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Press strip",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "label",
+      "label": "Eyebrow",
+      "default": "As seen in"
+    },
+    {
+      "type": "textarea",
+      "id": "publications",
+      "label": "Publications",
+      "default": "Vogue India · Harper's Bazaar · Elle India · Femina",
+      "info": "Separate with middle dot ·"
+    }
+  ],
+  "presets": [{ "name": "Press strip" }]
+}
+{% endschema %}

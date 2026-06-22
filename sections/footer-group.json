@@ -1,0 +1,42 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "name": "t:sections.footer.name",
+  "type": "footer",
+  "sections": {
+    "footer": {
+      "type": "footer",
+      "settings": {
+        "show_marquee": true,
+        "marquee_items": "Where Elegance meets tradition\nSri Nandhini Tex\nHandpicked textiles\nNew arrivals",
+        "logo_wordmark": "Sri Nandhini Tex",
+        "logo_sub": "",
+        "tagline": "Where Elegance meets tradition",
+        "show_newsletter": true,
+        "newsletter_label": "Subscribe for new arrivals",
+        "newsletter_placeholder": "Your email address",
+        "newsletter_button": "Join",
+        "contact_heading": "Contact",
+        "contact_address": "<p>SRI NANDHINI TEX<br/>Elampillai 4-roads Near, <br/>Salem Main Road ,<br/>Elampillai-637502<br/>Salem - TamilNadu</p>",
+        "contact_email": "srinandhinitex12@gmail.com",
+        "contact_phone": "+91 9566619315",
+        "whatsapp_url": "https://wa.me/message/5DGJLVSVNCU3K1",
+        "whatsapp_label": "Chat on WhatsApp",
+        "copyright": "© 2025 Sri Nandhini Tex. All rights reserved.",
+        "show_shopify_payment_icons": false,
+        "show_text_payment_badges": false,
+        "payment_text_badges": ""
+      }
+    }
+  },
+  "order": [
+    "footer"
+  ]
+}

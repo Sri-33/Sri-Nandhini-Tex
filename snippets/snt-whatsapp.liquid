@@ -1,0 +1,163 @@
+{% comment %}
+  SNT — Floating WhatsApp button (context-aware, all pages)
+  Number: +91 63808 11544
+{% endcomment %}
+
+{%- assign wa_number = '918190951631' -%}
+
+{%- if product -%}
+  {%- assign product_price = product.price | money_without_trailing_zeros -%}
+  {%- assign product_image_url = product.featured_image | image_url: width: 400 -%}
+  {%- capture wa_message -%}
+Hi Sri Nandhini Tex! 🙏
+
+I want to order:
+*{{ product.title }}*
+Price: {{ product_price }}
+Link: https://{{ shop.domain }}{{ product.url }}
+Product image: {{ product_image_url }}
+
+Please confirm colour, availability and shipping. Thank you!
+  {%- endcapture -%}
+  {%- capture wa_tooltip -%}Order {{ product.title | truncate: 32 }} on WhatsApp{%- endcapture -%}
+{%- elsif collection -%}
+  {%- capture wa_message -%}Hi Sri Nandhini Tex! 🙏 I am browsing your *{{ collection.title }}* collection. Please share available colours and details!{%- endcapture -%}
+  {%- capture wa_tooltip -%}Ask about {{ collection.title | truncate: 30 }}{%- endcapture -%}
+{%- else -%}
+  {%- capture wa_message -%}Hi Sri Nandhini Tex! 🙏 I want to order a saree. Please share your latest catalogue and price list. Thank you!{%- endcapture -%}
+  {%- assign wa_tooltip = 'Order on WhatsApp 📦' -%}
+{%- endif -%}
+
+{%- assign wa_message_encoded = wa_message | strip | url_encode -%}
+{%- assign wa_href = 'https://wa.me/' | append: wa_number | append: '?text=' | append: wa_message_encoded -%}
+
+<div class="snt-wa-wrap">
+  <a
+    class="snt-wa-btn"
+    href="{{ wa_href }}"
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="Chat on WhatsApp"
+    id="sntWaBtn"
+  >
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="28" height="28" fill="#ffffff" aria-hidden="true">
+      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/>
+      <path d="M12 0C5.373 0 0 5.373 0 12c0 2.123.555 4.116 1.528 5.847L.057 23.882l6.198-1.624A11.955 11.955 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.818 9.818 0 01-5.007-1.371l-.36-.214-3.68.965.981-3.588-.235-.369A9.818 9.818 0 1112 21.818z"/>
+    </svg>
+  </a>
+  <span class="snt-wa-tooltip" role="tooltip" id="sntWaTooltip">{{ wa_tooltip | escape }}</span>
+</div>
+
+<style>
+  .snt-wa-wrap {
+    position: fixed;
+    bottom: 28px;
+    right: 28px;
+    z-index: 9999;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .snt-wa-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    background: #25D366;
+    color: #ffffff;
+    text-decoration: none;
+    box-shadow: 0 4px 20px rgba(37, 211, 102, 0.45);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  .snt-wa-btn:hover,
+  .snt-wa-btn:focus-visible {
+    transform: scale(1.06);
+    box-shadow: 0 6px 26px rgba(37, 211, 102, 0.55);
+    outline: none;
+  }
+
+  .snt-wa-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: rgba(37, 211, 102, 0.4);
+    z-index: -1;
+    animation: snt-wa-pulse 2s ease infinite;
+  }
+
+  @keyframes snt-wa-pulse {
+    0% {
+      transform: scale(1);
+      opacity: 0.4;
+    }
+    70% {
+      transform: scale(1.3);
+      opacity: 0;
+    }
+    100% {
+      transform: scale(1.3);
+      opacity: 0;
+    }
+  }
+
+  .snt-wa-tooltip {
+    position: absolute;
+    right: calc(100% + 12px);
+    top: 50%;
+    transform: translateY(-50%) translateX(8px);
+    background: #1A1A1A;
+    color: #ffffff;
+    font-family: 'Jost', 'Segoe UI', system-ui, sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    line-height: 1.3;
+    padding: 8px 14px;
+    border-radius: 4px;
+    border-left: 3px solid #25D366;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+  }
+
+  .snt-wa-tooltip::after {
+    content: '';
+    position: absolute;
+    left: 100%;
+    top: 50%;
+    transform: translateY(-50%);
+    border: 5px solid transparent;
+    border-left-color: #1A1A1A;
+  }
+
+  .snt-wa-wrap:hover .snt-wa-tooltip,
+  .snt-wa-btn:focus-visible + .snt-wa-tooltip {
+    opacity: 1;
+    transform: translateY(-50%) translateX(0);
+  }
+
+  @media screen and (max-width: 640px) {
+    .snt-wa-wrap {
+      bottom: 20px;
+      right: 16px;
+    }
+    .snt-wa-btn {
+      width: 52px;
+      height: 52px;
+    }
+    .snt-wa-btn svg {
+      width: 24px;
+      height: 24px;
+    }
+    .snt-wa-tooltip {
+      display: none;
+    }
+  }
+</style>

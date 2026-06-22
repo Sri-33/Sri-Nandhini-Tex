@@ -1,0 +1,348 @@
+{%- liquid
+  assign snt_valid_tiles = 0
+  for block in section.blocks
+    if block.settings.collection != blank
+      assign snt_valid_tiles = snt_valid_tiles | plus: 1
+    endif
+  endfor
+-%}
+{% if snt_valid_tiles > 0 %}
+  {% if section.settings.section_title != blank %}
+    <h2 class="snt-grid-heading">{{ section.settings.section_title | escape }}</h2>
+  {% endif %}
+
+  <div class="snt-collection-grid snt-cols-{{ section.settings.columns_desktop }} snt-cols-mob-{{ section.settings.columns_mobile }}">
+    {% for block in section.blocks %}
+      {% assign col = block.settings.collection %}
+      {% if col == blank %}
+        {% continue %}
+      {% endif %}
+
+      {% if block.settings.title != blank %}
+        {% assign display_title = block.settings.title %}
+      {% else %}
+        {% assign display_title = col.title %}
+      {% endif %}
+
+      <div
+        class="snt-block-row"
+        {{ block.shopify_attributes }}
+      >
+        {% if display_title != blank %}
+          <h3 class="snt-block-row__heading">{{ display_title | escape }}</h3>
+        {% endif %}
+
+        <div class="snt-block-products">
+          {% for product in col.products limit: section.settings.products_per_block %}
+            <div class="snt-product-card-wrap">
+              <a href="{{ product.url }}" class="snt-product-card">
+                <div class="snt-product-card__image">
+                  {% if product.featured_image != blank %}
+                    <img
+                      src="{{ product.featured_image | image_url: width: 600 }}"
+                      alt="{{ product.title | escape }}"
+                      loading="lazy"
+                      width="600"
+                      height="{{ 600 | divided_by: product.featured_image.aspect_ratio | ceil }}"
+                    >
+                  {% else %}
+                    {{ 'product-apparel-1' | placeholder_svg_tag: 'snt-product-card__placeholder' }}
+                  {% endif %}
+                </div>
+                <div class="snt-product-card__info">
+                  <p class="snt-product-card__title">{{ product.title | escape }}</p>
+                  <p class="snt-product-card__price">{{ product.price | money }}</p>
+                </div>
+              </a>
+
+              {% if product.available %}
+                {% if product.has_only_default_variant %}
+                  {% assign snt_card_variant = product.selected_or_first_available_variant %}
+                  <form
+                    class="snt-product-card__cart-form"
+                    method="post"
+                    action="{{ routes.cart_add_url }}"
+                    accept-charset="UTF-8"
+                    enctype="multipart/form-data"
+                  >
+                    <input type="hidden" name="form_type" value="product">
+                    <input type="hidden" name="utf8" value="✓">
+                    <input type="hidden" name="id" value="{{ snt_card_variant.id }}">
+                    <button type="submit" name="add" class="snt-product-card__add">
+                      {{ 'products.product.add_to_cart' | t }}
+                    </button>
+                  </form>
+                {% else %}
+                  <div class="snt-product-card__cart-form">
+                    <a class="snt-product-card__add snt-product-card__add--link" href="{{ product.url }}">
+                      {{ 'products.product.choose_options' | t }}
+                    </a>
+                  </div>
+                {% endif %}
+              {% else %}
+                <button type="button" class="snt-product-card__add snt-product-card__add--disabled" disabled>
+                  {{ 'products.product.sold_out' | t }}
+                </button>
+              {% endif %}
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}
+
+{% style %}
+  .snt-collection-grid-section {
+    padding: 60px 20px;
+    background: var(--snt-background, #faf7f2);
+  }
+
+  .snt-grid-heading {
+    text-align: center;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.6rem, 3vw, 2.4rem);
+    font-weight: 600;
+    color: var(--snt-primary, #000000);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin: 0 0 40px;
+  }
+
+  .snt-collection-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 48px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .snt-block-row__heading {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.1rem, 2vw, 1.35rem);
+    font-weight: 600;
+    color: var(--snt-primary, #000000);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin: 0 0 20px;
+    text-align: center;
+  }
+
+  .snt-block-products {
+    display: grid;
+    gap: 16px;
+  }
+
+  .snt-cols-2 .snt-block-products {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .snt-cols-3 .snt-block-products {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .snt-cols-4 .snt-block-products {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  @media screen and (max-width: 768px) {
+    .snt-cols-mob-1 .snt-block-products {
+      grid-template-columns: repeat(1, 1fr);
+    }
+    .snt-cols-mob-2 .snt-block-products {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  .snt-product-card-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    height: 100%;
+  }
+
+  .snt-product-card {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    text-decoration: none;
+    color: inherit;
+    background: #fff;
+    border-radius: 4px;
+    overflow: hidden;
+    border: 1px solid rgba(59, 11, 69, 0.08);
+    transition:
+      box-shadow 0.3s ease,
+      transform 0.3s ease;
+  }
+
+  .snt-product-card:hover {
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.08);
+  }
+
+  .snt-product-card:focus-visible {
+    outline: 2px solid var(--snt-accent, #d4af37);
+    outline-offset: 3px;
+  }
+
+  .snt-product-card__image {
+    aspect-ratio: 3 / 4;
+    overflow: hidden;
+    background: #f5f0eb;
+  }
+
+  .snt-product-card__image img,
+  .snt-product-card__placeholder {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .snt-product-card__placeholder {
+    padding: 24px;
+    opacity: 0.45;
+  }
+
+  .snt-product-card__info {
+    padding: 14px 14px 16px;
+  }
+
+  .snt-product-card__title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(0.95rem, 1.5vw, 1.05rem);
+    font-weight: 600;
+    color: var(--snt-primary, #000000);
+    margin: 0 0 8px;
+    line-height: 1.3;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .snt-product-card__price {
+    font-family: 'Jost', sans-serif;
+    font-size: 0.95rem;
+    color: var(--snt-text, #1c1c1c);
+    margin: 0;
+  }
+
+  .snt-product-card__cart-form {
+    margin: 0;
+    padding: 0 14px 14px;
+  }
+
+  .snt-product-card__add {
+    width: 100%;
+    cursor: pointer;
+    font-family: 'Jost', sans-serif;
+    font-size: 0.68rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 10px 14px;
+    border: 1px solid var(--snt-primary, #000000);
+    background: transparent;
+    color: var(--snt-primary, #000000);
+    transition:
+      background 0.3s ease,
+      color 0.3s ease;
+  }
+
+  .snt-product-card__add:hover:not(:disabled) {
+    background: var(--snt-primary, #000000);
+    color: #fff;
+  }
+
+  a.snt-product-card__add--link {
+    display: block;
+    text-align: center;
+    text-decoration: none;
+    box-sizing: border-box;
+  }
+
+  a.snt-product-card__add--link:hover {
+    background: var(--snt-primary, #000000);
+    color: #fff;
+  }
+
+  .snt-product-card__add--disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+{% endstyle %}
+
+{% schema %}
+{
+  "name": "SNT Collection Grid",
+  "tag": "section",
+  "class": "snt-collection-grid-section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "section_title",
+      "label": "Section Heading",
+      "default": "Shop By Collection"
+    },
+    {
+      "type": "range",
+      "id": "products_per_block",
+      "min": 2,
+      "max": 16,
+      "step": 1,
+      "default": 8,
+      "label": "Products per collection block"
+    },
+    {
+      "type": "select",
+      "id": "columns_desktop",
+      "label": "Columns on Desktop",
+      "options": [
+        { "value": "2", "label": "2 Columns" },
+        { "value": "3", "label": "3 Columns" },
+        { "value": "4", "label": "4 Columns" }
+      ],
+      "default": "4"
+    },
+    {
+      "type": "select",
+      "id": "columns_mobile",
+      "label": "Columns on Mobile",
+      "options": [
+        { "value": "1", "label": "1 Column" },
+        { "value": "2", "label": "2 Columns" }
+      ],
+      "default": "2"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "collection_tile",
+      "name": "Collection Tile",
+      "settings": [
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "Select Collection"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Override Title (optional)",
+          "info": "Leave blank to use the collection name. Shown above this block's products."
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "SNT Collection Grid",
+      "blocks": [
+        { "type": "collection_tile" },
+        { "type": "collection_tile" },
+        { "type": "collection_tile" },
+        { "type": "collection_tile" }
+      ]
+    }
+  ],
+  "max_blocks": 8
+}
+{% endschema %}

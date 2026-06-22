@@ -1,0 +1,972 @@
+{{ 'snt-wishlist.css' | asset_url | stylesheet_tag }}
+<link rel="stylesheet" href="{{ 'component-search.css' | asset_url }}" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="{{ 'component-cart-notification.css' | asset_url }}" media="print" onload="this.media='all'">
+{%- if settings.predictive_search_enabled -%}
+  <link rel="stylesheet" href="{{ 'component-price.css' | asset_url }}" media="print" onload="this.media='all'">
+{%- endif -%}
+
+<script src="{{ 'cart-notification.js' | asset_url }}" defer="defer"></script>
+<script src="{{ 'kyros-header.js' | asset_url }}" defer="defer"></script>
+
+{% liquid
+  assign header_tag = 'div'
+  if section.settings.sticky_header_type != 'none'
+    assign header_tag = 'sticky-header'
+  endif
+%}
+
+<{{ header_tag }} {% if header_tag == 'sticky-header' %}data-sticky-type="{{ section.settings.sticky_header_type }}"{% endif %} class="header-wrapper kyros-header-wrapper color-{{ section.settings.color_scheme }} gradient{% if section.settings.show_line_separator %} header-wrapper--border-bottom{% endif %}">
+  <header class="kyros-header page-width" id="kyros-header-{{ section.id }}">
+    <div class="kyros-header__bar">
+      <button
+        type="button"
+        class="kyros-header__icon-btn kyros-header__menu-btn large-up-hide"
+        aria-label="{{ 'sections.header.menu' | t }}"
+        aria-expanded="false"
+        data-kyros-mobile-toggle
+      >
+        <span class="svg-wrapper">{{ 'icon-hamburger.svg' | inline_asset_content }}</span>
+      </button>
+
+      <div class="kyros-header__desktop">
+      <div class="kyros-header__logo-wrap">
+        {%- if request.page_type == 'index' -%}
+          <h1 class="kyros-header__logo">
+        {%- else -%}
+          <div class="kyros-header__logo">
+        {%- endif -%}
+        <a href="{{ routes.root_url }}" class="kyros-header__logo-link">
+          {%- if settings.logo != blank -%}
+            {%- assign logo_alt = settings.logo.alt | default: shop.name | escape -%}
+            {%- assign logo_w = settings.logo_width | default: 130 -%}
+            {%- assign header_logo_sizes = '(max-width: 989px) min(50vw, 200px), min(' | append: logo_w | append: 'px, 280px)' -%}
+            <span class="kyros-header__logo-img-wrap" style="--kyros-header-logo-max: {{ logo_w }}px;">
+              {{
+                settings.logo
+                | image_url: width: 480
+                | image_tag:
+                  class: 'kyros-header__logo-img',
+                  widths: '130, 160, 200, 260, 320, 400, 480',
+                  alt: logo_alt,
+                  loading: 'eager',
+                  fetchpriority: 'high',
+                  sizes: header_logo_sizes
+              }}
+            </span>
+          {%- else -%}
+            <span class="kyros-header__logo-kyros">{{ section.settings.logo_wordmark | default: 'Sri Nandhini Tex' | escape }}</span>
+          {%- endif -%}
+        </a>
+        {%- if request.page_type == 'index' -%}
+          </h1>
+        {%- else -%}
+          </div>
+        {%- endif -%}
+      </div>
+
+      {%- liquid
+        assign collections_label = section.settings.collections_label | default: 'Collections'
+        assign collections_label_dc = collections_label | downcase
+        assign collections_links = empty
+        for main_link in linklists['main-menu'].links
+          assign main_link_dc = main_link.title | downcase
+          if main_link_dc == collections_label_dc or main_link_dc == 'collections'
+            assign collections_links = main_link.links
+            break
+          endif
+        endfor
+      -%}
+      <nav class="kyros-header__nav-left" aria-label="Primary">
+        <ul class="kyros-header__nav-list">
+          <li class="kyros-header__nav-item">
+            <a href="{{ routes.root_url }}" class="kyros-header__nav-link">{{ section.settings.home_link_label | default: 'Home' | escape }}</a>
+          </li>
+          <li class="kyros-header__nav-item kyros-header__nav-item--mega">
+            <a href="{{ section.settings.link_collections | default: routes.collections_url }}" class="kyros-header__nav-link">{{ collections_label | escape }}</a>
+            {%- if collections_links != empty and collections_links.size > 0 -%}
+              <div class="kyros-mega kyros-mega--collections" role="navigation" aria-label="{{ collections_label | escape }}">
+                <div class="kyros-mega__inner kyros-container">
+                  <div class="kyros-mega__grid kyros-mega__grid--collections-only">
+                    <div class="kyros-mega__cols kyros-mega__cols--collections">
+                      {%- for childlink in collections_links -%}
+                        <div class="kyros-mega__col">
+                          <a href="{{ childlink.url }}" class="kyros-mega__col-title-link">{{ childlink.title | escape }}</a>
+                          {%- if childlink.links.size > 0 -%}
+                            <ul class="kyros-mega__col-list">
+                              {%- for grandchild in childlink.links -%}
+                                <li><a href="{{ grandchild.url }}">{{ grandchild.title | escape }}</a></li>
+                              {%- endfor -%}
+                            </ul>
+                          {%- endif -%}
+                        </div>
+                      {%- endfor -%}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            {%- endif -%}
+          </li>
+          <li class="kyros-header__nav-item">
+            <a href="{{ section.settings.link_new | default: routes.all_products_collection_url }}" class="kyros-header__nav-link">{{ section.settings.new_arrivals_label | default: 'New Arrivals' | escape }}</a>
+          </li>
+          <li class="kyros-header__nav-item">
+            <a href="{{ section.settings.link_offer_collections | default: routes.collections_url }}" class="kyros-header__nav-link">{{ section.settings.offer_collections_label | default: 'Offer Sarees' | escape }}</a>
+          </li>
+          <li class="kyros-header__nav-item">
+            <a href="{{ section.settings.link_track_order | default: routes.account_url }}" class="kyros-header__nav-link">{{ section.settings.track_order_label | default: 'Track Order' | escape }}</a>
+          </li>
+          <li class="kyros-header__nav-item">
+            <a href="{{ section.settings.link_about | default: '/pages/about' }}" class="kyros-header__nav-link">{{ section.settings.about_label | default: 'About' | escape }}</a>
+          </li>
+        </ul>
+      </nav>
+
+      <p
+        class="kyros-header__mobile-wordmark large-up-hide"
+        aria-hidden="true"
+      >
+        {{- section.settings.mobile_center_title | default: 'SRI NANDHINI TEX' | escape -}}
+      </p>
+
+      <div class="kyros-header__icons">
+        <div class="kyros-header__search-wrap">
+          {% render 'header-search', input_id: 'Header-Search' %}
+        </div>
+        {%- if shop.customer_accounts_enabled -%}
+          <a
+            href="{% if customer %}{{ routes.account_url }}{% else %}{{ routes.account_login_url }}{% endif %}"
+            class="kyros-header__icon-btn kyros-header__icon-btn--account"
+            rel="nofollow"
+          >
+            <span class="svg-wrapper">{{ 'icon-account.svg' | inline_asset_content }}</span>
+            <span class="visually-hidden">
+              {%- if customer -%}{{ 'customer.account_fallback' | t }}{%- else -%}{{ 'customer.log_in' | t }}{%- endif -%}
+            </span>
+          </a>
+        {%- endif -%}
+        {%- for block in section.blocks -%}
+          {%- case block.type -%}
+            {%- when '@app' -%}
+              {% render block %}
+          {%- endcase -%}
+        {%- endfor -%}
+        <a href="/pages/wishlist" class="kyros-header__icon-btn kyros-header__icon-btn--wishlist">
+          <span class="svg-wrapper">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" focusable="false">
+              <path d="M12 20.5l-1.45-1.32C5.4 14.36 2 11.28 2 7.5 2 5.42 3.42 4 5.5 4c1.54 0 3.04.99 3.57 2.36h1.87C11.46 4.99 12.96 4 14.5 4 16.58 4 18 5.42 18 7.5c0 3.78-3.4 6.86-8.55 11.68L12 20.5z"/>
+            </svg>
+          </span>
+          <span class="visually-hidden">Wishlist</span>
+          <span class="snt-wishlist-count" data-snt-wishlist-count aria-hidden="true">0</span>
+        </a>
+        <a href="{{ routes.cart_url }}" class="kyros-header__icon-btn kyros-header__icon-btn--cart" id="cart-icon-bubble">
+          {% if cart == empty %}
+            <span class="svg-wrapper">{{ 'icon-cart-empty.svg' | inline_asset_content }}</span>
+          {% else %}
+            <span class="svg-wrapper">{{ 'icon-cart.svg' | inline_asset_content }}</span>
+          {% endif %}
+          <span class="visually-hidden">{{ 'templates.cart.cart' | t }}</span>
+          {%- if cart != empty -%}
+            <div class="cart-count-bubble">
+              {%- if cart.item_count < 100 -%}
+                <span aria-hidden="true">{{ cart.item_count }}</span>
+              {%- endif -%}
+              <span class="visually-hidden">{{ 'sections.header.cart_count' | t: count: cart.item_count }}</span>
+            </div>
+          {%- endif -%}
+        </a>
+      </div>
+      </div>
+    </div>
+  </header>
+</{{ header_tag }}>
+
+<div
+  class="kyros-mobile-overlay"
+  data-kyros-mobile-overlay
+  aria-hidden="true"
+>
+  <div class="kyros-mobile-overlay__inner">
+    <nav class="kyros-mobile-nav" aria-label="Mobile">
+      <ul class="kyros-mobile-nav__list">
+        <li>
+          <a href="{{ routes.root_url }}" class="kyros-mobile-nav__link">{{ section.settings.home_link_label | default: 'Home' | escape }}</a>
+        </li>
+        <li>
+          <button
+            type="button"
+            class="kyros-mobile-nav__accordion-btn"
+            data-kyros-accordion-toggle
+            aria-expanded="false"
+            aria-controls="kyros-mobile-collections-{{ section.id }}"
+          >
+            {{ collections_label | escape }} <span class="kyros-mobile-nav__chev">+</span>
+          </button>
+          <div id="kyros-mobile-collections-{{ section.id }}" class="kyros-mobile-nav__panel" hidden>
+            <div class="kyros-mega__cols kyros-mega__cols--collections">
+              {%- for childlink in collections_links -%}
+                <div class="kyros-mega__col">
+                  <a href="{{ childlink.url }}" class="kyros-mega__col-title-link">{{ childlink.title | escape }}</a>
+                  {%- if childlink.links.size > 0 -%}
+                    <ul class="kyros-mega__col-list">
+                      {%- for grandchild in childlink.links -%}
+                        <li><a href="{{ grandchild.url }}">{{ grandchild.title | escape }}</a></li>
+                      {%- endfor -%}
+                    </ul>
+                  {%- endif -%}
+                </div>
+              {%- endfor -%}
+            </div>
+          </div>
+        </li>
+        <li>
+          <a href="{{ section.settings.link_new | default: routes.all_products_collection_url }}" class="kyros-mobile-nav__link">{{ section.settings.new_arrivals_label | default: 'New Arrivals' | escape }}</a>
+        </li>
+        <li>
+          <a href="{{ section.settings.link_offer_collections | default: routes.collections_url }}" class="kyros-mobile-nav__link">{{ section.settings.offer_collections_label | default: 'Offer Sarees' | escape }}</a>
+        </li>
+        <li>
+          <a href="{{ section.settings.link_track_order | default: routes.account_url }}" class="kyros-mobile-nav__link">{{ section.settings.track_order_label | default: 'Track Order' | escape }}</a>
+        </li>
+        <li>
+          <a href="{{ section.settings.link_about | default: '/pages/about' }}" class="kyros-mobile-nav__link">{{ section.settings.about_label | default: 'About' | escape }}</a>
+        </li>
+      </ul>
+    </nav>
+
+    <form action="{{ routes.search_url }}" method="get" role="search" class="kyros-mobile-search">
+      <label for="MobileMenuSearch" class="visually-hidden">{{ 'general.search.search' | t }}</label>
+      <input
+        type="search"
+        id="MobileMenuSearch"
+        name="q"
+        class="kyros-mobile-search__input"
+        placeholder="{{ 'general.search.search' | t }}"
+        autocomplete="off"
+      >
+      <input type="hidden" name="options[prefix]" value="last">
+      <button type="submit" class="kyros-mobile-search__submit">
+        {{ 'general.search.search' | t }}
+      </button>
+    </form>
+
+    <button type="button" class="kyros-mobile-overlay__close" data-kyros-mobile-close>
+      {{ 'accessibility.close' | t | default: 'Close' }}
+    </button>
+  </div>
+</div>
+
+<style>
+  .kyros-header-wrapper {
+    position: relative;
+    z-index: 20;
+    background: var(--snt-nav-bg, var(--kyros-color-bg, #fafaf8));
+    border-bottom: 1px solid var(--kyros-color-border, #e8e5e0);
+  }
+  .kyros-header {
+    max-width: var(--kyros-max-width, 1400px);
+    margin: 0 auto;
+    padding: 0 40px;
+  }
+  .kyros-header__bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 64px;
+    position: relative;
+    --kyros-logo-max-h: clamp(44px, 12vw, 54px);
+  }
+  .kyros-header__desktop {
+    display: contents;
+  }
+  .kyros-header__menu-btn {
+    flex-shrink: 0;
+  }
+  .kyros-header__logo-wrap {
+    flex: 1;
+    min-width: 0;
+    text-align: left;
+    position: static;
+    transform: none;
+  }
+  @media screen and (min-width: 990px) {
+    .kyros-header__bar {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+      gap: clamp(16px, 2vw, 28px);
+      min-height: 72px;
+      --kyros-logo-max-h: clamp(52px, 6.5vw, 64px);
+    }
+    .kyros-header__menu-btn {
+      display: none;
+    }
+    .kyros-header__logo-wrap {
+      flex: unset;
+      min-width: unset;
+      justify-self: start;
+    }
+    .kyros-header__nav-left {
+      justify-self: center;
+      max-width: 100%;
+    }
+    .kyros-header__icons {
+      justify-self: end;
+    }
+  }
+  .kyros-header__nav-left {
+    display: none;
+  }
+  @media screen and (min-width: 990px) {
+    .kyros-header__nav-left {
+      display: block;
+    }
+  }
+  .kyros-header__nav-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.6rem;
+  }
+  .kyros-header__nav-link {
+    font-family: var(--kyros-font-ui, 'DM Sans', sans-serif);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--snt-nav-text, var(--kyros-color-text-muted, #888580));
+    text-decoration: none;
+  }
+  .kyros-header__nav-link:hover {
+    color: color-mix(in srgb, var(--snt-nav-text, var(--kyros-color-text, #1c1c1a)) 85%, var(--snt-accent, #d4af37));
+  }
+  .kyros-header__nav-item--mega {
+    position: relative;
+  }
+  .kyros-mega {
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: var(--header-height, 64px);
+    width: 100%;
+    background: var(--snt-nav-bg, var(--kyros-color-bg, #fafaf8));
+    border-bottom: 1px solid var(--kyros-color-border, #e8e5e0);
+    padding: 48px 0;
+    z-index: 40;
+    max-height: calc(100vh - var(--header-height, 64px));
+    overflow-y: auto;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.22s ease, visibility 0.22s ease;
+  }
+  .kyros-header__nav-item--mega:hover .kyros-mega,
+  .kyros-header__nav-item--mega:focus-within .kyros-mega {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+  .kyros-mega__grid {
+    display: grid;
+    grid-template-columns: 4fr 1fr;
+    gap: 32px;
+    align-items: stretch;
+  }
+  @media screen and (max-width: 1200px) {
+    .kyros-mega__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  .kyros-mega__cols {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 24px;
+  }
+  @media screen and (max-width: 1200px) {
+    .kyros-mega__cols {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  .kyros-mega__col-title {
+    font-family: var(--kyros-font-ui, 'DM Sans', sans-serif);
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--kyros-color-text-light, #b8b5b0);
+    margin: 0 0 16px;
+  }
+  .kyros-mega__col-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .kyros-mega__col-list li {
+    margin-bottom: 10px;
+  }
+  .kyros-mega__col-list a {
+    font-family: var(--kyros-font-ui, 'DM Sans', sans-serif);
+    font-size: 13px;
+    color: var(--kyros-color-text-muted, #888580);
+    text-decoration: none;
+  }
+  .kyros-mega__col-list a:hover {
+    color: var(--kyros-color-text, #1c1c1a);
+  }
+  .kyros-mega__grid--collections-only {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .kyros-mega__cols--collections {
+    display: grid;
+    gap: 16px 12px;
+  }
+  @media screen and (min-width: 990px) and (max-width: 1199px) {
+    .kyros-mega__cols--collections {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  @media screen and (min-width: 1200px) {
+    .kyros-mega__cols--collections {
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+    }
+    .kyros-mega__cols--collections .kyros-mega__col:not(:last-child) {
+      border-right: 1px solid var(--kyros-color-border, #e8e5e0);
+      padding-right: 16px;
+    }
+  }
+  .kyros-mega--collections .kyros-mega__col-title-link {
+    display: inline-block;
+    font-family: 'Cormorant Garamond', var(--kyros-font-display, 'Playfair Display', Georgia, serif);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #C9A96E;
+    text-decoration: none;
+    margin: 0 0 14px;
+    line-height: 1.35;
+  }
+  .kyros-mega--collections .kyros-mega__col-title-link:hover {
+    color: var(--kyros-color-text, #1c1c1a);
+  }
+  .kyros-mega--collections .kyros-mega__col-list a {
+    font-size: 12px;
+  }
+  .kyros-mega__panel {
+    position: relative;
+    display: block;
+    min-height: 220px;
+    text-decoration: none;
+    overflow: hidden;
+  }
+  .kyros-mega__panel-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    min-height: 220px;
+  }
+  .kyros-mega__panel-placeholder {
+    width: 100%;
+    min-height: 220px;
+    background: var(--kyros-color-bg-alt, #f4f2ee);
+  }
+  .kyros-mega__panel-text {
+    position: absolute;
+    left: 16px;
+    bottom: 16px;
+    font-family: var(--kyros-font-ui, 'DM Sans', sans-serif);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: #fff;
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.5);
+  }
+  .kyros-header__logo {
+    margin: 0;
+  }
+  .kyros-header__logo-link {
+    text-decoration: none;
+    color: inherit;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    max-width: 100%;
+  }
+  .kyros-header__logo-img-wrap {
+    display: block;
+    line-height: 0;
+    max-width: min(100%, var(--kyros-header-logo-max, 180px));
+  }
+  .kyros-header__logo-img {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: var(--kyros-logo-max-h, 52px);
+    object-fit: contain;
+    object-position: left center;
+    vertical-align: middle;
+  }
+  .kyros-header__logo-kyros {
+    font-family: var(--kyros-font-display, 'Playfair Display', serif);
+    font-size: 18px;
+    letter-spacing: 0.08em;
+    text-transform: none;
+    color: var(--snt-nav-text, var(--kyros-color-text, #1c1c1a));
+  }
+  .kyros-header__icons {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+    margin-left: auto;
+  }
+  @media screen and (min-width: 990px) {
+    .kyros-header__icons {
+      margin-left: 0;
+    }
+  }
+  .kyros-header__icons .header__search {
+    margin: 0;
+  }
+  .kyros-header__icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    color: var(--snt-nav-text, var(--kyros-color-text, #1c1c1a));
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .kyros-header__icon-btn .svg-wrapper {
+    width: 18px;
+    height: 18px;
+  }
+  /* Anchor count to cart: Dawn’s .cart-count-bubble uses left/bottom sized for another header layout */
+  .kyros-header__icon-btn--cart {
+    position: relative;
+  }
+  .kyros-header__icon-btn--cart .cart-count-bubble {
+    left: auto !important;
+    right: -0.05rem;
+    bottom: auto !important;
+    top: -0.1rem;
+    min-width: 1.2rem;
+    width: auto;
+    height: 1.2rem;
+    padding: 0 0.28rem;
+    font-size: 0.62rem;
+    line-height: 1;
+  }
+  @media screen and (min-width: 990px) {
+    .kyros-header__icon-btn--cart .svg-wrapper {
+      width: 22px;
+      height: 22px;
+    }
+  }
+  @media screen and (max-width: 989px) {
+    .kyros-header__bar {
+      justify-content: flex-start;
+      align-items: center;
+      gap: 0.45rem;
+      padding-top: 0.7rem;
+      padding-bottom: 0.7rem;
+      min-height: 4.5rem;
+      --kyros-logo-max-h: clamp(52px, 14vw, 64px);
+    }
+    .kyros-header__logo-wrap {
+      position: static;
+      transform: none;
+      flex: 0 0 auto;
+      width: auto;
+      max-width: min(40vw, 175px);
+      text-align: left;
+      pointer-events: auto;
+    }
+    .kyros-header__logo-link {
+      align-items: flex-start;
+      margin-left: 0;
+      margin-right: 0;
+    }
+    .kyros-header__logo-img-wrap {
+      margin-left: 0;
+      margin-right: 0;
+      max-width: min(100%, 11rem);
+    }
+    .kyros-header__logo-img {
+      object-position: left center;
+    }
+    .kyros-header__logo-kyros {
+      font-size: clamp(11px, 3.1vw, 14px);
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      text-align: left;
+      line-height: 1.25;
+      max-width: 11rem;
+    }
+    .kyros-header__mobile-wordmark {
+      flex: 1 1 0;
+      min-width: 0;
+      margin: 0;
+      padding: 0 0.2rem;
+      align-self: center;
+      text-align: center;
+      font-family: var(--kyros-font-display, 'Playfair Display', Georgia, serif);
+      font-size: clamp(9px, 2.65vw, 12px);
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      line-height: 1.2;
+      color: color-mix(in srgb, var(--snt-accent, #c9a96e) 82%, var(--snt-nav-text, #1c1c1a) 18%);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .kyros-header__menu-btn,
+    .kyros-header__icons {
+      position: relative;
+      z-index: 2;
+    }
+    .kyros-header__icons {
+      margin-left: auto;
+      flex-shrink: 0;
+    }
+  }
+  .kyros-mobile-overlay {
+    position: fixed;
+    inset: 0;
+    background: var(--kyros-color-bg-dark, #1c1c1a);
+    z-index: 100;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.25s ease, visibility 0.25s ease;
+  }
+  .kyros-mobile-overlay.is-open {
+    opacity: 1;
+    visibility: visible;
+  }
+  .kyros-mobile-overlay:not(.is-open) {
+    pointer-events: none;
+  }
+  .kyros-mobile-overlay.is-open {
+    pointer-events: auto;
+  }
+  .kyros-mobile-overlay__inner {
+    padding: 24px;
+    height: 100%;
+    overflow-y: auto;
+  }
+  .kyros-mobile-nav__list {
+    list-style: none;
+    margin: 24px 0 0;
+    padding: 0;
+  }
+  .kyros-mobile-nav__link,
+  .kyros-mobile-nav__accordion-btn {
+    display: block;
+    width: 100%;
+    text-align: left;
+    font-family: var(--kyros-font-ui, 'DM Sans', sans-serif);
+    font-size: 14px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #fff;
+    text-decoration: none;
+    padding: 16px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    background: none;
+    border-left: none;
+    border-right: none;
+    border-top: none;
+    cursor: pointer;
+  }
+  .kyros-mobile-nav__panel {
+    padding: 0 0 16px 12px;
+  }
+  .kyros-mobile-nav__panel .kyros-mega__cols {
+    grid-template-columns: 1fr;
+  }
+  .kyros-mobile-nav__panel .kyros-mega__col-title {
+    color: rgba(255, 255, 255, 0.5);
+  }
+  .kyros-mobile-nav__panel .kyros-mega__col-list a {
+    color: rgba(255, 255, 255, 0.75);
+  }
+  .kyros-mobile-nav__panel .kyros-mega__cols--collections {
+    grid-template-columns: 1fr;
+    gap: 20px 0;
+  }
+  .kyros-mobile-nav__panel .kyros-mega__col-title-link {
+    font-family: 'Cormorant Garamond', var(--kyros-font-display, 'Playfair Display', Georgia, serif);
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--snt-accent, #c9a96e);
+    text-decoration: none;
+    display: block;
+    margin-bottom: 12px;
+  }
+  .kyros-mobile-nav__panel .kyros-mega__col-title-link:hover {
+    color: #fff;
+  }
+</style>
+
+{%- if settings.cart_type == 'notification' -%}
+  {%- render 'cart-notification', color_scheme: section.settings.color_scheme, desktop_menu_type: 'dropdown' -%}
+{%- endif -%}
+
+{% javascript %}
+  class StickyHeader extends HTMLElement {
+    constructor() {
+      super();
+    }
+    connectedCallback() {
+      this.header = document.querySelector('.section-header');
+      this.headerIsAlwaysSticky =
+        this.getAttribute('data-sticky-type') === 'always' ||
+        this.getAttribute('data-sticky-type') === 'reduce-logo-size';
+      this.headerBounds = {};
+      this.setHeaderHeight();
+      window.matchMedia('(max-width: 990px)').addEventListener('change', this.setHeaderHeight.bind(this));
+      if (this.headerIsAlwaysSticky) {
+        this.header.classList.add('shopify-section-header-sticky');
+      }
+      this.currentScrollTop = 0;
+      this.preventReveal = false;
+      this.predictiveSearch = this.querySelector('predictive-search');
+      this.onScrollHandler = this.onScroll.bind(this);
+      this.hideHeaderOnScrollUp = () => (this.preventReveal = true);
+      this.addEventListener('preventHeaderReveal', this.hideHeaderOnScrollUp);
+      window.addEventListener('scroll', this.onScrollHandler, false);
+      this.createObserver();
+    }
+    setHeaderHeight() {
+      if (!this.header) return;
+      document.documentElement.style.setProperty('--header-height', `${this.header.offsetHeight}px`);
+    }
+    disconnectedCallback() {
+      this.removeEventListener('preventHeaderReveal', this.hideHeaderOnScrollUp);
+      window.removeEventListener('scroll', this.onScrollHandler);
+    }
+    createObserver() {
+      if (!this.header) return;
+      const observer = new IntersectionObserver((entries, obs) => {
+        this.headerBounds = entries[0].intersectionRect;
+        obs.disconnect();
+      });
+      observer.observe(this.header);
+    }
+    onScroll() {
+      if (!this.header) return;
+      const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+      if (this.predictiveSearch && this.predictiveSearch.isOpen) return;
+      if (scrollTop > this.currentScrollTop && scrollTop > this.headerBounds.bottom) {
+        this.header.classList.add('scrolled-past-header');
+        if (!this.preventHide) requestAnimationFrame(this.hide.bind(this));
+      } else if (scrollTop < this.currentScrollTop && scrollTop > this.headerBounds.bottom) {
+        this.header.classList.add('scrolled-past-header');
+        if (!this.preventReveal) {
+          requestAnimationFrame(this.reveal.bind(this));
+        } else {
+          window.clearTimeout(this.isScrolling);
+          this.isScrolling = setTimeout(() => {
+            this.preventReveal = false;
+          }, 66);
+          requestAnimationFrame(this.hide.bind(this));
+        }
+      } else if (scrollTop <= this.headerBounds.top) {
+        this.header.classList.remove('scrolled-past-header');
+        requestAnimationFrame(this.reset.bind(this));
+      }
+      this.currentScrollTop = scrollTop;
+    }
+    hide() {
+      if (this.headerIsAlwaysSticky) return;
+      this.header.classList.add('shopify-section-header-hidden', 'shopify-section-header-sticky');
+      this.closeMenuDisclosure();
+      this.closeSearchModal();
+    }
+    reveal() {
+      if (this.headerIsAlwaysSticky) return;
+      this.header.classList.add('shopify-section-header-sticky', 'animate');
+      this.header.classList.remove('shopify-section-header-hidden');
+    }
+    reset() {
+      if (this.headerIsAlwaysSticky) return;
+      this.header.classList.remove('shopify-section-header-hidden', 'shopify-section-header-sticky', 'animate');
+    }
+    closeMenuDisclosure() {
+      this.disclosures = this.disclosures || this.header.querySelectorAll('header-menu');
+      this.disclosures.forEach((disclosure) => disclosure.close());
+    }
+    closeSearchModal() {
+      this.searchModal = this.searchModal || this.header.querySelector('details-modal');
+      if (this.searchModal) this.searchModal.close(false);
+    }
+  }
+  customElements.define('sticky-header', StickyHeader);
+{% endjavascript %}
+
+<script type="application/ld+json">
+  {
+    "@context": "http://schema.org",
+    "@type": "Organization",
+    "name": {{ shop.name | json }},
+    {% if settings.logo %}
+      "logo": {{ settings.logo | image_url: width: 500 | prepend: "https:" | json }},
+    {% endif %}
+    "sameAs": [
+      {{ settings.social_twitter_link | json }},
+      {{ settings.social_facebook_link | json }},
+      {{ settings.social_pinterest_link | json }},
+      {{ settings.social_instagram_link | json }},
+      {{ settings.social_tiktok_link | json }},
+      {{ settings.social_tumblr_link | json }},
+      {{ settings.social_snapchat_link | json }},
+      {{ settings.social_youtube_link | json }},
+      {{ settings.social_vimeo_link | json }}
+    ],
+    "url": {{ request.origin | append: page.url | json }}
+  }
+</script>
+
+{%- if request.page_type == 'index' -%}
+  {% assign potential_action_target = request.origin | append: routes.search_url | append: '?q={search_term_string}' %}
+  <script type="application/ld+json">
+    {
+      "@context": "http://schema.org",
+      "@type": "WebSite",
+      "name": {{ shop.name | json }},
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": {{ potential_action_target | json }},
+        "query-input": "required name=search_term_string"
+      },
+      "url": {{ request.origin | append: page.url | json }}
+    }
+  </script>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:sections.header.name",
+  "class": "section-header",
+  "max_blocks": 3,
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "The Collections mega dropdown is driven by a Navigation menu named 'collections-menu' (Online Store → Navigation). All other items below are set here."
+    },
+    {
+      "type": "text",
+      "id": "home_link_label",
+      "label": "Home label",
+      "default": "Home"
+    },
+    {
+      "type": "text",
+      "id": "collections_label",
+      "label": "Collections label",
+      "default": "Collections"
+    },
+    {
+      "type": "url",
+      "id": "link_collections",
+      "label": "Collections link",
+      "info": "Where the 'Collections' label itself links to. Defaults to all collections."
+    },
+    {
+      "type": "text",
+      "id": "new_arrivals_label",
+      "label": "New Arrivals label",
+      "default": "New Arrivals"
+    },
+    {
+      "type": "url",
+      "id": "link_new",
+      "label": "New Arrivals link"
+    },
+    {
+      "type": "text",
+      "id": "offer_collections_label",
+      "label": "Offer Sarees label",
+      "default": "Offer Sarees"
+    },
+    {
+      "type": "url",
+      "id": "link_offer_collections",
+      "label": "Offer Sarees link",
+      "info": "Defaults to all collections if empty."
+    },
+    {
+      "type": "text",
+      "id": "track_order_label",
+      "label": "Track Order label",
+      "default": "Track Order"
+    },
+    {
+      "type": "url",
+      "id": "link_track_order",
+      "label": "Track Order link",
+      "info": "Default: customer account orders page. Can point to /pages/track-order."
+    },
+    {
+      "type": "text",
+      "id": "about_label",
+      "label": "About label",
+      "default": "About"
+    },
+    {
+      "type": "url",
+      "id": "link_about",
+      "label": "About link"
+    },
+    {
+      "type": "text",
+      "id": "logo_wordmark",
+      "label": "Logo wordmark (text)",
+      "default": "Sri Nandhini Tex",
+      "info": "Shown only when no image is set under Theme settings → Logo."
+    },
+    {
+      "type": "text",
+      "id": "mobile_center_title",
+      "label": "Mobile header center text",
+      "default": "SRI NANDHINI TEX",
+      "info": "Shows between the logo and icons on small screens only (decorative)."
+    },
+    {
+      "type": "select",
+      "id": "sticky_header_type",
+      "options": [
+        { "value": "none", "label": "None" },
+        { "value": "on-scroll-up", "label": "On scroll up" },
+        { "value": "always", "label": "Always" },
+        { "value": "reduce-logo-size", "label": "Always + shrink logo" }
+      ],
+      "default": "always",
+      "label": "Sticky header"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_line_separator",
+      "default": true,
+      "label": "Show bottom border"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    }
+  ],
+  "blocks": [{ "type": "@app" }]
+}
+{% endschema %}

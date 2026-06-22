@@ -1,0 +1,63 @@
+<section class="kyros-philosophy">
+  <div class="kyros-philosophy__inner">
+    {%- if section.settings.quote != blank -%}
+      <blockquote class="kyros-philosophy__quote">{{ section.settings.quote | escape }}</blockquote>
+    {%- endif -%}
+    <p class="kyros-philosophy__attr">{{ section.settings.attribution | escape }}</p>
+  </div>
+</section>
+
+<style>
+  .kyros-philosophy {
+    background: var(--kyros-color-bg-dark, #1c1c1a);
+    padding: 80px 40px;
+  }
+  .kyros-philosophy__inner {
+    max-width: 700px;
+    margin: 0 auto;
+    text-align: center;
+  }
+  .kyros-philosophy__quote {
+    font-family: var(--kyros-font-display, 'Playfair Display', serif);
+    font-size: clamp(26px, 4vw, 36px);
+    font-style: italic;
+    font-weight: 400;
+    line-height: 1.4;
+    color: var(--kyros-color-text-light, #b8b5b0);
+    margin: 0 0 24px;
+    padding: 0;
+    border: none;
+  }
+  .kyros-philosophy__attr {
+    font-family: var(--kyros-font-ui, 'DM Sans', sans-serif);
+    font-size: 12px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--kyros-color-text-light, #b8b5b0);
+    opacity: 0.5;
+    margin: 0;
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Philosophy quote",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    {
+      "type": "textarea",
+      "id": "quote",
+      "label": "Quote",
+      "default": "We weave heritage into every thread — it is how we honour tradition."
+    },
+    {
+      "type": "text",
+      "id": "attribution",
+      "label": "Attribution",
+      "default": "— Sri Nandhini Tex, Elampillai"
+    }
+  ],
+  "presets": [{ "name": "Philosophy quote" }]
+}
+{% endschema %}

@@ -1,0 +1,101 @@
+{%- liquid
+  assign marquee = section.settings.marquee_text | strip
+  if marquee == blank
+    assign marquee = section.settings.announcement_text | strip
+  endif
+  if marquee == blank
+    assign marquee = 'Free Shipping Above ₹999 · COD Available · New Arrivals Every Week · Direct from Manufacturer · Trusted Since 2021'
+  endif
+-%}
+<div
+  class="snt-announcement-bar"
+  role="region"
+  aria-label="{{ 'sections.header.announcement' | t }}"
+>
+  <div class="snt-announcement-marquee" aria-hidden="true">
+    <div class="snt-announcement-marquee__track">
+      <span class="snt-announcement-marquee__text">{{ marquee | escape }}</span>
+      <span class="snt-announcement-marquee__text">{{ marquee | escape }}</span>
+    </div>
+  </div>
+</div>
+
+<style>
+  .snt-announcement-bar {
+    width: 100%;
+    overflow: hidden;
+    background: #000000;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .snt-announcement-marquee {
+    min-height: 40px;
+    display: flex;
+    align-items: center;
+  }
+  .snt-announcement-marquee__track {
+    display: flex;
+    flex-shrink: 0;
+    width: max-content;
+    animation: snt-announcement-marquee-scroll 40s linear infinite;
+    will-change: transform;
+  }
+  .snt-announcement-marquee__text {
+    flex-shrink: 0;
+    padding: 0 3.5rem;
+    font-family: Raleway, system-ui, sans-serif;
+    font-weight: 300;
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.92);
+    line-height: 1.5;
+    white-space: nowrap;
+  }
+  @keyframes snt-announcement-marquee-scroll {
+    0% {
+      transform: translateX(0);
+    }
+    100% {
+      transform: translateX(-50%);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .snt-announcement-marquee__track {
+      animation: none;
+      justify-content: center;
+      width: 100%;
+    }
+    .snt-announcement-marquee__text:last-child {
+      display: none;
+    }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Announcement bar",
+  "class": "announcement-bar-section",
+  "enabled_on": {
+    "groups": ["header"]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "marquee_text",
+      "label": "Marquee text (scrolling)",
+      "info": "If empty, uses Announcement text below."
+    },
+    {
+      "type": "text",
+      "id": "announcement_text",
+      "label": "Announcement text (fallback)",
+      "default": "Free Shipping Above ₹999 · COD Available · New Arrivals Every Week · Direct from Manufacturer · Trusted Since 2021"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Announcement bar"
+    }
+  ]
+}
+{% endschema %}

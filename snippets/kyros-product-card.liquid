@@ -1,0 +1,86 @@
+{% comment %}
+  Kyros homepage-style product card (same markup as sections/product-grid.liquid).
+
+  Accepts:
+  - product: {Product} (required)
+{% endcomment %}
+{%- if product != blank -%}
+  {%- liquid
+    assign pc_is_new = false
+    for tag in product.tags
+      assign pc_tag = tag | downcase
+      if pc_tag == 'new'
+        assign pc_is_new = true
+      endif
+    endfor
+    unless pc_is_new
+      assign pc_created = product.created_at | date: '%s' | plus: 0
+      assign pc_now = 'now' | date: '%s' | plus: 0
+      assign pc_age = pc_now | minus: pc_created
+      if pc_age < 2592000 and pc_age >= 0
+        assign pc_is_new = true
+      endif
+    endunless
+  -%}
+  <div class="product-card">
+    <a href="{{ product.url }}" class="product-card__link">
+      <div class="product-card__media product-card__image-wrap">
+        {%- if pc_is_new -%}
+          <span class="product-card__badge">NEW</span>
+        {%- endif -%}
+        {%- if product.featured_image != blank -%}
+          <img
+            class="product-card__img"
+            src="{{ product.featured_image | image_url: width: 800 }}"
+            alt="{{ product.title | escape }}"
+            loading="lazy"
+            width="{{ product.featured_image.width }}"
+            height="{{ product.featured_image.height }}"
+          >
+        {%- elsif product.featured_media != blank -%}
+          <img
+            class="product-card__img"
+            src="{{ product.featured_media | image_url: width: 800 }}"
+            alt="{{ product.featured_media.alt | default: product.title | escape }}"
+            loading="lazy"
+            width="{{ product.featured_media.width }}"
+            height="{{ product.featured_media.height }}"
+          >
+        {%- endif -%}
+      </div>
+      <div class="product-card__info">
+        <p class="product-card__title">{{ product.title | escape }}</p>
+        <p class="product-card__price">{{ product.price | money }}</p>
+      </div>
+    </a>
+    {%- if product.available and product.variants_count == 1 -%}
+      {%- assign grid_add_variant = product.selected_or_first_available_variant -%}
+      <form action="{{ routes.cart_add_url }}" method="post" class="product-card__form">
+        <input type="hidden" name="id" value="{{ grid_add_variant.id }}">
+        <input type="hidden" name="quantity" value="1">
+        <button
+          type="submit"
+          name="add"
+          class="product-card__cta"
+          {% unless grid_add_variant.available %}
+            disabled
+          {% endunless %}
+        >
+          {% if grid_add_variant.available -%}
+            {{- 'products.product.add_to_cart' | t -}}
+          {%- else -%}
+            {{- 'products.product.sold_out' | t -}}
+          {%- endif %}
+        </button>
+      </form>
+    {%- elsif product.available -%}
+      <a href="{{ product.url }}" class="product-card__cta">
+        {{- 'products.product.choose_options' | t -}}
+      </a>
+    {%- else -%}
+      <button type="button" class="product-card__cta sold-out" disabled>
+        {{- 'products.product.sold_out' | t -}}
+      </button>
+    {%- endif -%}
+  </div>
+{%- endif -%}

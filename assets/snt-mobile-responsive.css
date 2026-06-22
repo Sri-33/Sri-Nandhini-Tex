@@ -1,0 +1,286 @@
+/**
+ * Sri Nandhini Tex — mobile-only layout fixes (320px–749px).
+ * Desktop (750px+) is intentionally untouched.
+ */
+
+@media screen and (max-width: 749px) {
+  html,
+  body {
+    overflow-x: hidden;
+  }
+
+  /* --- Page container --- */
+  .page-width {
+    padding-left: 1.6rem !important;
+    padding-right: 1.6rem !important;
+  }
+
+  /* Dawn sections: padded gradient wrapper */
+  .shopify-section > .gradient[class*='-padding'] {
+    padding-top: 2rem !important;
+    padding-bottom: 2rem !important;
+  }
+
+  .kyros-section,
+  .kyros-section-sm {
+    padding-top: 2rem !important;
+    padding-bottom: 2rem !important;
+  }
+
+  .kyros-container {
+    padding-left: 1.6rem !important;
+    padding-right: 1.6rem !important;
+  }
+
+  /* Custom sections with large inline padding */
+  .snt-stats-section {
+    padding: 2rem 1.6rem !important;
+  }
+
+  /* --- Typography --- */
+  body.gradient.kyros-store {
+    font-size: 1.4rem !important;
+  }
+
+  body {
+    font-size: 1.4rem;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  .h0,
+  .h1,
+  .h2,
+  .h3,
+  .h4,
+  .h5,
+  .hxxl,
+  .hxl,
+  .title:not(.field__label),
+  .card__heading,
+  .product__title .h1,
+  .banner__heading,
+  .image-with-text__heading,
+  .multicolumn-card__title,
+  .collection-hero__title,
+  .kyros-collection-banner__title,
+  .kyros-product-grid-section__title {
+    font-size: min(2.4rem, 7vw) !important;
+    line-height: 1.2 !important;
+  }
+
+  .text-body,
+  .caption-large,
+  .caption,
+  .rte,
+  .rte p,
+  .product__text,
+  .accordion__title {
+    font-size: 1.4rem !important;
+  }
+
+  /* --- Hero: full-length model (contain), shorter section — avoids huge scroll + half-body crop --- */
+  [id^='snt-hero-banner-'].snt-hero-v10 {
+    min-height: 0 !important;
+    max-height: none !important;
+    padding-bottom: 0.5rem !important;
+  }
+
+  [id^='snt-hero-banner-'] .snt-hero-v10__model-wrap {
+    max-height: none !important;
+    padding-top: 0.5rem !important;
+  }
+
+  [id^='snt-hero-banner-'] .snt-hero-v10__model-img {
+    width: 100% !important;
+    max-width: min(440px, 100%) !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    height: auto !important;
+    max-height: min(72svh, 580px) !important;
+    object-fit: contain !important;
+    object-position: bottom center !important;
+  }
+
+  [id^='snt-hero-banner-'] .snt-hero-v10__text-block {
+    padding-bottom: 1.25rem !important;
+  }
+
+  /* --- Collection tabs / filter row: horizontal scroll --- */
+  .snt-cg__tabs-wrap {
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    flex-wrap: nowrap;
+    max-width: 100%;
+  }
+
+  .snt-cg__tabs-wrap::-webkit-scrollbar {
+    display: none;
+  }
+
+  .snt-cg__tabs-scroll {
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .snt-cg__tabs-scroll::-webkit-scrollbar {
+    display: none;
+  }
+
+  .snt-cg__tab {
+    white-space: nowrap;
+  }
+
+  .kyros-facets-bar .facets__form {
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+    max-width: 100%;
+  }
+
+  .kyros-facets-bar .facets__form::-webkit-scrollbar {
+    display: none !important;
+  }
+
+  /* --- Product grid: 2 columns --- */
+  ul.grid.product-grid:not(.slider):not(.slider--desktop),
+  .collection ul.grid.product-grid,
+  ul#product-grid.product-grid,
+  .template-collection ul#product-grid.grid.product-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  /* Collection hero / banner padding */
+  .template-collection .collection-hero,
+  .template-collection .kyros-collection-banner {
+    padding: 2rem 1.6rem !important;
+    min-height: 0 !important;
+  }
+
+  /* --- Announcement --- */
+  .snt-announcement-bar {
+    overflow: hidden !important;
+    max-width: 100%;
+  }
+
+  .utility-bar .announcement-bar,
+  .utility-bar .announcement-bar__announcement,
+  .announcement-bar__announcement {
+    overflow: hidden;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .announcement-bar__message,
+  .announcement-bar__link {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 100%;
+  }
+
+  /* --- Header: logo left; extra vertical air; larger image mark --- */
+  .kyros-header.page-width {
+    padding-top: 0.35rem !important;
+    padding-bottom: 0.35rem !important;
+  }
+
+  .kyros-header__logo-img-wrap {
+    max-width: min(100%, 11rem) !important;
+  }
+
+  .kyros-header__logo-img {
+    max-height: 5.75rem !important;
+    width: auto !important;
+    height: auto !important;
+    object-fit: contain !important;
+    object-position: left center !important;
+  }
+
+  .kyros-header__logo-kyros {
+    font-size: clamp(10px, 3vw, 13px) !important;
+    letter-spacing: 0.16em !important;
+    text-transform: uppercase !important;
+    text-align: left !important;
+    line-height: 1.25 !important;
+    max-width: 11rem !important;
+    margin: 0 !important;
+    white-space: normal !important;
+  }
+
+  .kyros-header__icon-btn {
+    width: 3rem !important;
+    height: 3rem !important;
+    min-width: 3rem !important;
+  }
+
+  .kyros-header__icon-btn .svg-wrapper {
+    width: 1.5rem !important;
+    height: 1.5rem !important;
+  }
+
+  /* Cart: larger tap target + icon (account uses same base) */
+  .kyros-header__icon-btn--cart {
+    width: 3.35rem !important;
+    height: 3.35rem !important;
+    min-width: 3.35rem !important;
+  }
+
+  .kyros-header__icon-btn--cart .svg-wrapper {
+    width: 2.05rem !important;
+    height: 2.05rem !important;
+  }
+
+  .kyros-header__icon-btn--cart .cart-count-bubble {
+    top: 0.08rem !important;
+    right: 0.05rem !important;
+    left: auto !important;
+    bottom: auto !important;
+    min-width: 1.3rem !important;
+    height: 1.3rem !important;
+    font-size: 0.65rem !important;
+  }
+
+  .kyros-header__icons {
+    gap: 0.35rem !important;
+  }
+
+  /* --- Images (store content; exclude tiny/UI assets) --- */
+  .card__media img,
+  .product-card__media img,
+  .product__media img,
+  .media img,
+  .image-with-text__media img,
+  .slideshow__media img,
+  .article-card__image img,
+  .multicolumn-card img,
+  .deferred-media__poster img,
+  .grid__item img {
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    object-fit: cover;
+  }
+
+  .header-wrapper img,
+  .payment-icon,
+  .svg-wrapper img {
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    object-fit: contain;
+  }
+}

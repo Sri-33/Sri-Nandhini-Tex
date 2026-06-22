@@ -1,0 +1,141 @@
+{%- liquid
+  assign has_desktop = false
+  assign has_mobile = false
+  if section.settings.image_desktop != blank
+    assign has_desktop = true
+  endif
+  if section.settings.image_mobile != blank
+    assign has_mobile = true
+  endif
+  assign desktop_all = false
+  assign mobile_all = false
+  if has_desktop and has_mobile == false
+    assign desktop_all = true
+  endif
+  if has_mobile and has_desktop == false
+    assign mobile_all = true
+  endif
+-%}
+
+<section class="hero" aria-label="{{ section.settings.heading | default: 'Hero' | escape }}">
+  {%- if has_desktop or has_mobile -%}
+
+    {%- if has_desktop -%}
+      <div class="hero__image hero__image--desktop{% if desktop_all %} hero__image--all-viewports{% endif %}">
+        <img
+          src="{{ section.settings.image_desktop | image_url: width: 1920 }}"
+          srcset="{{ section.settings.image_desktop | image_url: width: 750 }} 750w, {{ section.settings.image_desktop | image_url: width: 1200 }} 1200w, {{ section.settings.image_desktop | image_url: width: 1920 }} 1920w"
+          sizes="100vw"
+          alt="{{ section.settings.image_desktop.alt | default: section.settings.heading | escape }}"
+          loading="eager"
+          fetchpriority="high"
+          width="{{ section.settings.image_desktop.width | default: 1920 }}"
+          height="{{ section.settings.image_desktop.height | default: 900 }}"
+        >
+      </div>
+    {%- endif -%}
+
+    {%- if has_mobile -%}
+      <div class="hero__image hero__image--mobile{% if mobile_all %} hero__image--all-viewports{% endif %}">
+        <img
+          src="{{ section.settings.image_mobile | image_url: width: 750 }}"
+          srcset="{{ section.settings.image_mobile | image_url: width: 375 }} 375w, {{ section.settings.image_mobile | image_url: width: 750 }} 750w"
+          sizes="100vw"
+          alt="{{ section.settings.image_mobile.alt | default: section.settings.heading | escape }}"
+          loading="eager"
+          fetchpriority="high"
+          width="{{ section.settings.image_mobile.width | default: 750 }}"
+          height="{{ section.settings.image_mobile.height | default: 1000 }}"
+        >
+      </div>
+    {%- endif -%}
+
+  {%- else -%}
+    <div class="hero__image hero__image--desktop hero__image--all-viewports hero__image--fallback" aria-hidden="true"></div>
+    <div class="hero__image hero__image--mobile hero__image--fallback" aria-hidden="true"></div>
+  {%- endif -%}
+
+  <div class="hero__scrim" aria-hidden="true"></div>
+
+  <div class="hero__content hero__content--{{ section.settings.text_position | default: 'bottom-left' }}">
+    {%- if section.settings.eyebrow != blank -%}
+      <p class="hero__eyebrow">{{ section.settings.eyebrow | escape }}</p>
+    {%- endif -%}
+    {%- if section.settings.heading != blank -%}
+      <h1 class="hero__heading">{{ section.settings.heading | escape | newline_to_br }}</h1>
+    {%- endif -%}
+    {%- if section.settings.btn_label != blank and section.settings.btn_link != blank -%}
+      <a href="{{ section.settings.btn_link }}" class="hero__cta">{{ section.settings.btn_label | escape }}</a>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Hero banner",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Images"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_desktop",
+      "label": "Desktop image",
+      "info": "Recommended: 1920×900px. Landscape format."
+    },
+    {
+      "type": "image_picker",
+      "id": "image_mobile",
+      "label": "Mobile image",
+      "info": "Recommended: 750×1000px. Portrait format. If empty, the desktop image is used on all screen sizes."
+    },
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow text",
+      "default": "ELAMPILLAI HANDWOVEN SILK · EST. 2020"
+    },
+    {
+      "type": "textarea",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Where Elegance\nMeets Tradition"
+    },
+    {
+      "type": "textarea",
+      "id": "subtext",
+      "label": "Subtext"
+    },
+    {
+      "type": "text",
+      "id": "btn_label",
+      "label": "Button label",
+      "default": "Shop Now"
+    },
+    {
+      "type": "url",
+      "id": "btn_link",
+      "label": "Button link"
+    },
+    {
+      "type": "select",
+      "id": "text_position",
+      "label": "Text position",
+      "options": [
+        { "value": "bottom-left", "label": "Bottom left" },
+        { "value": "center", "label": "Center" },
+        { "value": "bottom-right", "label": "Bottom right" }
+      ],
+      "default": "bottom-left"
+    }
+  ],
+  "presets": [{ "name": "Hero banner" }]
+}
+{% endschema %}

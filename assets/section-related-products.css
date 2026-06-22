@@ -1,0 +1,13 @@
+/* Custom element defaults to inline — without this content can shrink-wrap */
+product-recommendations {
+  display: block;
+  width: 100%;
+}
+
+.related-products {
+  display: block;
+}
+
+.related-products__heading {
+  margin: 0 0 3rem;
+}

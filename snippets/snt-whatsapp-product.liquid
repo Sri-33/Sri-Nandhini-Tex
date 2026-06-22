@@ -1,0 +1,85 @@
+{% comment %}
+  SNT — WhatsApp order button inside product buy box
+  Renders only when product is present. Number: +91 63808 11544
+{% endcomment %}
+
+{%- if product -%}
+  {%- assign wa_number = '918190951631' -%}
+  {%- assign wa_price = product.price | money_without_trailing_zeros -%}
+  {%- assign wa_image = product.featured_image | image_url: width: 400 -%}
+  {%- capture wa_message -%}
+Hi Sri Nandhini Tex! 🙏
+
+I want to order:
+*{{ product.title }}*
+Price: {{ wa_price }}
+Link: https://{{ shop.domain }}{{ product.url }}
+Product image: {{ wa_image }}
+
+Please confirm colour, availability and shipping. Thank you!
+  {%- endcapture -%}
+  {%- assign wa_message_encoded = wa_message | strip | url_encode -%}
+  {%- assign wa_product_href = 'https://wa.me/' | append: wa_number | append: '?text=' | append: wa_message_encoded -%}
+
+  <div class="snt-wa-product">
+    <a
+      class="snt-wa-product__btn"
+      href="{{ wa_product_href }}"
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+        <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/>
+        <path d="M12 0C5.373 0 0 5.373 0 12c0 2.123.555 4.116 1.528 5.847L.057 23.882l6.198-1.624A11.955 11.955 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.818 9.818 0 01-5.007-1.371l-.36-.214-3.68.965.981-3.588-.235-.369A9.818 9.818 0 1112 21.818z"/>
+      </svg>
+      <span>WhatsApp Us for Cash on Delivery — +91 81909 51631</span>
+    </a>
+    <p class="snt-wa-product__note">Tap to chat with us on WhatsApp to place a Cash on Delivery order — product details are pre-filled for you</p>
+  </div>
+
+  <style>
+    .snt-wa-product {
+      margin-top: 8px;
+    }
+
+    .snt-wa-product__btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 14px;
+      background: #25D366;
+      color: #ffffff;
+      font-family: 'Jost', 'Segoe UI', system-ui, sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-decoration: none;
+      border: none;
+      border-radius: 1px;
+      transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .snt-wa-product__btn:hover,
+    .snt-wa-product__btn:focus-visible {
+      background: #1da851;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(37, 211, 102, 0.35);
+      outline: none;
+    }
+
+    .snt-wa-product__btn svg {
+      flex-shrink: 0;
+    }
+
+    .snt-wa-product__note {
+      margin: 5px 0 0;
+      font-family: 'Jost', 'Segoe UI', system-ui, sans-serif;
+      font-size: 10px;
+      color: #7A7A7A;
+      text-align: center;
+      letter-spacing: 0.02em;
+    }
+  </style>
+{%- endif -%}

@@ -1,0 +1,427 @@
+{%- liquid
+  assign sid = section.id
+  assign lim = section.settings.products_per_tab | default: 8
+  assign cur = cart.currency.iso_code | default: shop.currency.iso_code
+  assign loc = request.locale.root_url | default: '/'
+  assign snt_loc_href_prefix = ''
+  if loc != '/' and loc != blank
+    assign snt_loc_href_prefix = loc
+  endif
+-%}
+
+<link
+  rel="stylesheet"
+  href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Jost:wght@400;500;600&display=swap"
+  media="print"
+  onload="this.media='all'"
+>
+<noscript>
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Jost:wght@400;500;600&display=swap"
+  >
+</noscript>
+
+{{ 'kyros-product-grid-cards.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'snt-collections-grid.js' | asset_url }}" defer="defer"></script>
+
+<div
+  id="snt-coll-{{ sid }}"
+  class="snt-cg"
+  data-section-id="{{ sid }}"
+  data-limit="{{ lim }}"
+  data-currency="{{ cur }}"
+  data-locale-root="{{ loc }}"
+  data-i18n-add="{{ 'products.product.add_to_cart' | t | escape }}"
+  data-i18n-choose="{{ 'products.product.choose_options' | t | escape }}"
+  data-i18n-sold="{{ 'products.product.sold_out' | t | escape }}"
+>
+  <div class="kyros-container snt-cg__header">
+    {%- if section.settings.eyebrow != blank -%}
+      <p class="kyros-product-grid-section__sub">{{ section.settings.eyebrow | escape }}</p>
+    {%- endif -%}
+    {%- if section.settings.title != blank -%}
+      <h2 class="kyros-product-grid-section__title">{{ section.settings.title | escape }}</h2>
+    {%- endif -%}
+  </div>
+
+  <div class="kyros-container snt-cg__tabs-wrap">
+    <button
+      type="button"
+      class="snt-cg__tabs-arrow snt-cg__tabs-arrow--prev"
+      aria-label="{{ 'general.pagination.previous' | t | default: 'Previous' }}"
+      hidden
+    >
+      ‹
+    </button>
+    <div class="snt-cg__tabs-scroll" role="tablist" aria-label="Collections">
+      {%- for block in section.blocks -%}
+        {%- if block.type == 'collection_tab' -%}
+          {%- liquid
+            assign tab_data_handle = ''
+            if block.settings.collection != blank
+              assign tab_data_handle = block.settings.collection.handle
+            elsif block.settings.collection_handle != blank
+              assign tab_data_handle = block.settings.collection_handle | strip
+            endif
+            assign tab_btn_label = block.settings.tab_label
+            if tab_btn_label == blank and block.settings.collection != blank
+              assign tab_btn_label = block.settings.collection.title
+            endif
+            if tab_btn_label == blank
+              assign tab_btn_label = 'Collection'
+            endif
+          -%}
+          <button
+            type="button"
+            role="tab"
+            id="snt-cg-tab-{{ sid }}-{{ block.id }}"
+            class="snt-cg__tab {% if tab_data_handle == blank %}snt-cg__tab--invalid{% endif %}"
+            data-handle="{{ tab_data_handle | escape }}"
+            aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
+            {{ block.shopify_attributes }}
+          >
+            {{ tab_btn_label | escape }}
+          </button>
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+    <button
+      type="button"
+      class="snt-cg__tabs-arrow snt-cg__tabs-arrow--next"
+      aria-label="{{ 'general.pagination.next' | t | default: 'Next' }}"
+      hidden
+    >
+      ›
+    </button>
+  </div>
+
+  <div class="snt-cg__panel">
+    <div class="snt-cg__spinner" hidden>
+      <span class="snt-cg__spinner-dot"></span>
+    </div>
+    <div class="snt-cg__grid-shell">
+      <div class="snt-cg__grid kyros-container kyros-product-grid-section__cards" role="list"></div>
+      <div class="kyros-container section-view-all snt-cg__view-all">
+        {%- assign first_handle = '' -%}
+        {%- for block in section.blocks -%}
+          {%- if block.type == 'collection_tab' and first_handle == '' -%}
+            {%- if block.settings.collection != blank -%}
+              {%- assign first_handle = block.settings.collection.handle -%}
+            {%- elsif block.settings.collection_handle != blank -%}
+              {%- assign first_handle = block.settings.collection_handle | strip -%}
+            {%- endif -%}
+          {%- endif -%}
+        {%- endfor -%}
+        <a
+          class="section-view-all__btn snt-cg__view-all-link"
+          href="{% if first_handle != '' %}{{ snt_loc_href_prefix }}/collections/{{ first_handle }}{% else %}{{ routes.all_products_collection_url }}{% endif %}"
+        >
+          {{ section.settings.view_all_text | default: 'View all' | escape }}
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+{%- style -%}
+  @keyframes snt-coll-loader {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes snt-coll-grid-fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  #snt-coll-{{ sid }} {
+    /* Accent tabs / highlights use primary (black + white mix) */
+    --snt-cg-gold: var(--snt-primary, #000000);
+    --snt-cg-gold-light: color-mix(in srgb, var(--snt-primary, #000000) 72%, #ffffff);
+    --snt-cg-bg: var(--snt-background, #fdf8f0);
+    --snt-cg-card: #ffffff;
+    --snt-cg-text: color-mix(in srgb, var(--snt-primary, #000000) 90%, var(--snt-text, #1c1c1c));
+  }
+
+  .shopify-section:has(#snt-coll-{{ sid }}) {
+    background: var(--snt-cg-bg);
+    padding: var(--kyros-spacing-section-sm, 60px) 0;
+  }
+
+  #snt-coll-{{ sid }} .snt-cg__header {
+    text-align: center;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+
+  #snt-coll-{{ sid }} .snt-cg__tabs-wrap {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1.75rem;
+  }
+
+  #snt-coll-{{ sid }} .snt-cg__tabs-arrow {
+    flex: 0 0 auto;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    border: 1px solid var(--snt-cg-gold);
+    background: #fff;
+    color: var(--snt-cg-text);
+    font-size: 1.25rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+  }
+
+  #snt-coll-{{ sid }} .snt-cg__tabs-arrow:hover {
+    background: linear-gradient(135deg, var(--snt-cg-gold-light), var(--snt-cg-gold));
+    color: #fff;
+  }
+
+  #snt-coll-{{ sid }} .snt-cg__tabs-arrow[hidden] {
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  #snt-coll-{{ sid }} .snt-cg__tabs-scroll {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    flex: 1;
+    scroll-behavior: smooth;
+    padding: 0.25rem 0;
+  }
+
+  #snt-coll-{{ sid }} .snt-cg__tabs-scroll::-webkit-scrollbar {
+    display: none;
+  }
+
+  #snt-coll-{{ sid }} .snt-cg__tab {
+    flex: 0 0 auto;
+    font-family: 'Jost', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 0.75rem 1.25rem;
+    border-radius: 100px;
+    border: 1px solid var(--snt-cg-gold);
+    background: #fff;
+    color: var(--snt-cg-text);
+    cursor: pointer;
+    transition:
+      background 0.2s,
+      color 0.2s,
+      box-shadow 0.2s;
+    white-space: nowrap;
+  }
+
+  #snt-coll-{{ sid }} .snt-cg__tab[aria-selected='true'] {
+    background: linear-gradient(135deg, var(--snt-cg-gold-light), var(--snt-cg-gold));
+    color: #fff;
+    border-color: transparent;
+    box-shadow: 0 4px 14px color-mix(in srgb, var(--snt-primary, #000000) 42%, transparent);
+  }
+
+  #snt-coll-{{ sid }} .snt-cg__tab--invalid {
+    opacity: 0.45;
+  }
+
+  #snt-coll-{{ sid }} .snt-cg__panel {
+    position: relative;
+    min-height: 120px;
+  }
+
+  #snt-coll-{{ sid }} .snt-cg__grid-shell {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  #snt-coll-{{ sid }} .snt-cg__spinner {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(253, 248, 240, 0.7);
+    z-index: 2;
+  }
+
+  #snt-coll-{{ sid }} .snt-cg__spinner[hidden] {
+    display: none;
+  }
+
+  #snt-coll-{{ sid }} .snt-cg__spinner-dot {
+    width: 40px;
+    height: 40px;
+    border: 3px solid color-mix(in srgb, var(--snt-primary, #000000) 22%, transparent);
+    border-top-color: var(--snt-cg-gold);
+    border-radius: 50%;
+    animation: snt-coll-loader 0.85s linear infinite;
+  }
+
+  /* Grid layout + cards: kyros-product-grid-cards.css (.kyros-product-grid-section__cards) */
+  #snt-coll-{{ sid }} .snt-cg__grid {
+    transition: opacity 0.35s ease;
+    opacity: 1;
+  }
+
+  #snt-coll-{{ sid }} .snt-cg__grid.snt-cg__grid--fading {
+    opacity: 0;
+  }
+
+  #snt-coll-{{ sid }} .snt-cg__grid.snt-cg__grid--enter {
+    animation: snt-coll-grid-fade-in 0.4s ease forwards;
+  }
+
+  #snt-coll-{{ sid }} .snt-cg__loading {
+    opacity: 0.6;
+    pointer-events: none;
+  }
+
+  #snt-coll-{{ sid }} .snt-cg__error {
+    text-align: center;
+    padding: 2rem;
+    font-family: 'Jost', sans-serif;
+    color: #6b6560;
+    grid-column: 1 / -1;
+  }
+{%- endstyle -%}
+
+{% schema %}
+{
+  "name": "SNT Collections grid",
+  "tag": "section",
+  "class": "section-snt-collections-grid",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Explore Our Collections"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Section title",
+      "default": "Shop by Collection"
+    },
+    {
+      "type": "range",
+      "id": "products_per_tab",
+      "min": 4,
+      "max": 24,
+      "step": 1,
+      "default": 8,
+      "label": "Products per tab"
+    },
+    {
+      "type": "text",
+      "id": "view_all_text",
+      "label": "View all link text",
+      "default": "View all"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "collection_tab",
+      "name": "Collection tab",
+      "settings": [
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "Collection",
+          "info": "Choose a collection — products load from this collection for the tab."
+        },
+        {
+          "type": "text",
+          "id": "tab_label",
+          "label": "Tab label (optional)",
+          "info": "Overrides the button text. Leave blank to use the collection name.",
+          "default": "Collection"
+        },
+        {
+          "type": "text",
+          "id": "collection_handle",
+          "label": "Collection handle (legacy)",
+          "info": "Only used if “Collection” is empty. For old sections; prefer the picker above."
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "SNT Collections grid",
+      "blocks": [
+        {
+          "type": "collection_tab",
+          "settings": {
+            "collection": "bridal-sarees",
+            "tab_label": "Bridal Sarees"
+          }
+        },
+        {
+          "type": "collection_tab",
+          "settings": {
+            "collection": "celebrity-collections",
+            "tab_label": "Celebrity Collections"
+          }
+        },
+        {
+          "type": "collection_tab",
+          "settings": {
+            "collection": "soft-silk",
+            "tab_label": "Soft Silk"
+          }
+        },
+        {
+          "type": "collection_tab",
+          "settings": {
+            "collection": "cotton-sarees",
+            "tab_label": "Cotton Sarees"
+          }
+        },
+        {
+          "type": "collection_tab",
+          "settings": {
+            "collection": "silver-bridal-sarees",
+            "tab_label": "Silver Bridal Sarees"
+          }
+        },
+        {
+          "type": "collection_tab",
+          "settings": {
+            "collection": "fancy-collection",
+            "tab_label": "Fancy Collection"
+          }
+        },
+        {
+          "type": "collection_tab",
+          "settings": {
+            "collection": "kurtis",
+            "tab_label": "Kurtis"
+          }
+        },
+        {
+          "type": "collection_tab",
+          "settings": {
+            "collection": "vairaoosi-sarees",
+            "tab_label": "Vairaoosi Sarees"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

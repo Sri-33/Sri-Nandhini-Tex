@@ -1,0 +1,35 @@
+{%- comment -%}
+  Mobile-only hero image focal point. Included once via layout/theme.liquid.
+  .hero__image img covers sections/hero.liquid (Kyros “Hero banner” preset).
+{%- endcomment -%}
+{%- style -%}
+  .shopify-section.hero-banner-mobile-css {
+    padding: 0;
+    margin: 0;
+    border: 0;
+  }
+
+  @media (max-width: 749px) {
+    .hero__media img {
+      object-position: top center;
+    }
+
+    .hero__image img {
+      object-position: top center;
+    }
+  }
+{%- endstyle -%}
+
+{% schema %}
+{
+  "name": "Hero mobile image crop",
+  "tag": "section",
+  "class": "hero-banner-mobile-css",
+  "settings": [],
+  "presets": [
+    {
+      "name": "Hero mobile image crop"
+    }
+  ]
+}
+{% endschema %}

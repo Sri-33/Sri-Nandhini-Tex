@@ -1,0 +1,135 @@
+<section
+  class="snt-stats-section"
+  style="background:#0A0A0A;color:#FFFFFF;padding:72px 20px 80px;"
+>
+  <div class="snt-stats-grid">
+    <div class="snt-stats-cell">
+      <div class="snt-stats-num" data-stat="customers">0</div>
+      <div class="snt-stats-label">Happy Customers</div>
+    </div>
+    <div class="snt-stats-cell">
+      <div class="snt-stats-num" data-stat="designs">0</div>
+      <div class="snt-stats-label">Unique Designs</div>
+    </div>
+    <div class="snt-stats-cell">
+      <div class="snt-stats-num" data-stat="sold">0</div>
+      <div class="snt-stats-label">Sarees Sold</div>
+    </div>
+    <div class="snt-stats-cell snt-stats-cell--last">
+      <div class="snt-stats-num" data-stat="followers">0</div>
+      <div class="snt-stats-label">Instagram Followers</div>
+    </div>
+  </div>
+  <p class="snt-stats-footnote">
+    {{ section.settings.tagline | escape }}
+  </p>
+</section>
+
+{%- style -%}
+  .snt-stats-section .snt-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0;
+    max-width: min(1200px, 100%);
+    margin: 0 auto;
+  }
+  .snt-stats-section .snt-stats-cell {
+    text-align: center;
+    padding: clamp(16px, 2.5vw, 24px) clamp(6px, 1.25vw, 14px);
+    border-right: 1px solid rgba(255, 255, 255, 0.12);
+    min-width: 0;
+    box-sizing: border-box;
+  }
+  .snt-stats-section .snt-stats-cell--last {
+    border-right: none;
+  }
+  .snt-stats-section .snt-stats-num {
+    font-family: Raleway, system-ui, sans-serif;
+    font-weight: 200;
+    font-size: clamp(26px, 3.2vw, 52px);
+    font-variant-numeric: tabular-nums lining-nums;
+    color: #fff;
+    line-height: 1.12;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+    max-width: 100%;
+    margin: 0 auto;
+    hyphens: none;
+  }
+  @media screen and (min-width: 1100px) {
+    .snt-stats-section .snt-stats-num {
+      font-size: clamp(32px, 3.6vw, 58px);
+    }
+  }
+  .snt-stats-section .snt-stats-label {
+    font-family: Raleway, system-ui, sans-serif;
+    font-weight: 300;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.55);
+    margin-top: 14px;
+    padding: 0 2px;
+    line-height: 1.35;
+  }
+  .snt-stats-section .snt-stats-footnote {
+    text-align: center;
+    font-family: Raleway, system-ui, sans-serif;
+    font-weight: 200;
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.45);
+    letter-spacing: 0.12em;
+    margin: 36px auto 0;
+    max-width: 44rem;
+  }
+  @media screen and (max-width: 990px) {
+    .snt-stats-section .snt-stats-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .snt-stats-section .snt-stats-cell {
+      border-right: none;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .snt-stats-section .snt-stats-cell:nth-child(odd) {
+      border-right: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .snt-stats-section .snt-stats-cell:nth-child(even) {
+      border-right: none;
+    }
+    .snt-stats-section .snt-stats-cell:nth-last-child(-n + 2) {
+      border-bottom: none;
+    }
+  }
+  @media screen and (max-width: 550px) {
+    .snt-stats-section .snt-stats-grid {
+      grid-template-columns: 1fr;
+    }
+    .snt-stats-section .snt-stats-cell,
+    .snt-stats-section .snt-stats-cell:nth-child(odd) {
+      border-right: none;
+    }
+    .snt-stats-section .snt-stats-cell:not(:last-child) {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .snt-stats-section .snt-stats-cell:last-child {
+      border-bottom: none;
+    }
+  }
+{%- endstyle -%}
+
+{% schema %}
+{
+  "name": "SNT stats",
+  "tag": "section",
+  "class": "section-snt-stats",
+  "settings": [
+    {
+      "type": "text",
+      "id": "tagline",
+      "label": "Footnote",
+      "default": "6 years of crafting premium silk sarees from Elampillai, Salem, Tamil Nadu"
+    }
+  ],
+  "presets": [{ "name": "SNT stats" }]
+}
+{% endschema %}

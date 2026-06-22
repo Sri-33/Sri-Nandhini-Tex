@@ -1,0 +1,151 @@
+{%- assign grid_col = nil -%}
+{%- if section.settings.collection != blank -%}
+  {%- if section.settings.collection.products != nil -%}
+    {%- assign grid_col = section.settings.collection -%}
+  {%- else -%}
+    {%- assign grid_col = collections[section.settings.collection] -%}
+  {%- endif -%}
+{%- endif -%}
+{%- if grid_col == blank or grid_col.products_count == 0 -%}
+  {%- if section.settings.collection_fallback != blank -%}
+    {%- assign grid_col = collections[section.settings.collection_fallback] -%}
+  {%- endif -%}
+{%- endif -%}
+{%- if grid_col == blank or grid_col.products_count == 0 -%}
+  {%- assign grid_col = collections['all'] -%}
+{%- endif -%}
+{%- if grid_col == blank or grid_col.products_count == 0 -%}
+  {%- assign grid_col = collections['new-arrivals'] -%}
+{%- endif -%}
+
+{%- comment -%}
+  In-stock only (sold-out never shown). Newest first up to products_limit.
+{%- endcomment -%}
+{%- if grid_col != blank and grid_col.products_count > 0 -%}
+  {%- assign grid_products = grid_col.products | where: 'available', true | sort: 'created_at' | reverse -%}
+{%- else -%}
+  {%- assign grid_products = grid_col.products -%}
+{%- endif -%}
+
+{{ 'kyros-product-grid-cards.css' | asset_url | stylesheet_tag }}
+
+{%- assign is_featured_header = false -%}
+{%- if section.settings.header_style == 'featured' -%}
+  {%- assign is_featured_header = true -%}
+{%- endif -%}
+
+<section class="kyros-section kyros-product-grid-section{% if is_featured_header %} kyros-product-grid-section--featured{% endif %}">
+  <div class="kyros-container{% if is_featured_header %} kyros-new-arrivals__header section-header--new-arrivals{% endif %}">
+    {%- if section.settings.subheading != blank -%}
+      {%- if is_featured_header -%}
+        <span class="kyros-product-grid-section__sub section-tag">{{ section.settings.subheading | escape }}</span>
+      {%- else -%}
+        <p class="kyros-product-grid-section__sub">{{ section.settings.subheading | escape }}</p>
+      {%- endif -%}
+    {%- endif -%}
+    {%- if section.settings.heading != blank -%}
+      {%- if is_featured_header -%}
+        <h2 class="kyros-product-grid-section__title section-title">{{ section.settings.heading | escape }}</h2>
+      {%- else -%}
+        <h2 class="kyros-product-grid-section__title">{{ section.settings.heading | escape }}</h2>
+      {%- endif -%}
+    {%- endif -%}
+  </div>
+
+  {%- if grid_col != blank and grid_col.products_count > 0 -%}
+    {%- if grid_products.size > 0 -%}
+      <div class="kyros-container kyros-product-grid-section__cards">
+        {%- for product in grid_products limit: section.settings.products_limit -%}
+          {% render 'kyros-product-card', product: product %}
+        {%- endfor -%}
+      </div>
+      {%- if section.settings.show_view_all and section.settings.view_all_url != blank -%}
+        <div class="kyros-container section-view-all">
+          <a href="{{ section.settings.view_all_url }}" class="section-view-all__btn">
+            {{ section.settings.view_all_label | escape }}
+          </a>
+        </div>
+      {%- endif -%}
+    {%- else -%}
+      <div class="kyros-container">
+        <p class="kyros-product-grid-section__empty">No in-stock products in this collection right now.</p>
+      </div>
+    {%- endif -%}
+  {%- else -%}
+    <div class="kyros-container">
+      <p class="kyros-product-grid-section__empty">No products to show yet. Add products or pick a collection in this section.</p>
+    </div>
+  {%- endif -%}
+</section>
+
+{% schema %}
+{
+  "name": "Product grid",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Eyebrow",
+      "default": "— Bestsellers —"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Most Loved Pieces"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection",
+      "info": "Leave blank to use fallbacks (All, then New arrivals). If the chosen collection is empty, the fallback handle is used next."
+    },
+    {
+      "type": "text",
+      "id": "collection_fallback",
+      "label": "Fallback collection handle",
+      "default": "all",
+      "info": "If the main collection is missing or has no products (e.g. new-arrivals), load this handle instead. Example: all"
+    },
+    {
+      "type": "select",
+      "id": "header_style",
+      "label": "Header style",
+      "options": [
+        { "value": "standard", "label": "Standard (Most Loved)" },
+        { "value": "featured", "label": "Featured (gold tag + Cormorant title)" }
+      ],
+      "default": "standard"
+    },
+    {
+      "type": "range",
+      "id": "products_limit",
+      "min": 4,
+      "max": 16,
+      "step": 2,
+      "default": 8,
+      "label": "Products to show"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_view_all",
+      "label": "Show “View all” button",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "view_all_label",
+      "label": "View all button label",
+      "default": "VIEW ALL"
+    },
+    {
+      "type": "url",
+      "id": "view_all_url",
+      "label": "View all link"
+    }
+  ],
+  "presets": [{ "name": "Product grid" }]
+}
+{% endschema %}

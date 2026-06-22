@@ -1,0 +1,575 @@
+{%- liquid
+  assign strip_id = 'kyros-catstrip-' | append: section.id
+  assign layout_mode = section.settings.layout | default: 'tiles'
+  assign strip_src = ''
+  if section.settings.strip_image != blank
+    assign strip_src = section.settings.strip_image | image_url: width: 3840
+  elsif section.settings.strip_image_url != blank
+    assign strip_src = section.settings.strip_image_url | strip
+  endif
+  assign strip_alt = section.settings.strip_alt | default: section.settings.accessibility_label | default: 'Shop by category' | escape
+  assign strip_img_w = section.settings.strip_image.width
+  assign strip_img_h = section.settings.strip_image.height
+  assign strip_single_w = strip_img_w | default: 1920
+  assign strip_single_h = strip_img_h | default: 600
+-%}
+
+<section
+  class="kyros-catstrip{% if layout_mode == 'single_image' %} kyros-catstrip--single{% endif %}"
+  id="{{ strip_id }}"
+  aria-label="{{ section.settings.accessibility_label | default: 'Shop by category' | escape }}"
+>
+  {%- if layout_mode == 'single_image' -%}
+    <div class="kyros-catstrip__single">
+      {%- liquid
+        assign strip_href = ''
+        if section.settings.strip_collection != blank
+          assign strip_href = section.settings.strip_collection.url
+        elsif section.settings.strip_link != blank
+          assign strip_href = section.settings.strip_link
+        endif
+      -%}
+      {%- if strip_src != blank -%}
+        {%- if strip_href != blank -%}
+          <a href="{{ strip_href }}" class="kyros-catstrip__single-link">
+            <img
+              class="kyros-catstrip__single-img"
+              src="{{ strip_src | escape }}"
+              alt="{{ strip_alt }}"
+              width="{{ strip_single_w }}"
+              height="{{ strip_single_h }}"
+              loading="lazy"
+              decoding="async"
+              fetchpriority="low"
+            >
+          </a>
+        {%- else -%}
+          <img
+            class="kyros-catstrip__single-img"
+            src="{{ strip_src | escape }}"
+            alt="{{ strip_alt }}"
+            width="{{ strip_single_w }}"
+            height="{{ strip_single_h }}"
+            loading="lazy"
+            decoding="async"
+            fetchpriority="low"
+          >
+        {%- endif -%}
+      {%- else -%}
+        <div class="kyros-catstrip__single-fallback" role="img" aria-label="{{ strip_alt }}"></div>
+      {%- endif -%}
+    </div>
+  {%- else -%}
+  <div class="kyros-catstrip__grid" style="--kyros-catstrip-count: {% if section.blocks.size > 0 %}{{ section.blocks.size }}{% else %}4{% endif %};">
+    {%- if section.blocks.size > 0 -%}
+      {%- for block in section.blocks -%}
+        {%- case forloop.index -%}
+          {%- when 1 -%}
+            {%- assign tile_ph_grad = 'linear-gradient(135deg, var(--snt-primary), var(--snt-accent))' -%}
+          {%- when 2 -%}
+            {%- assign tile_ph_grad = 'linear-gradient(135deg, color-mix(in srgb, var(--snt-primary), black 45%), var(--snt-primary))' -%}
+          {%- when 3 -%}
+            {%- assign tile_ph_grad = 'linear-gradient(135deg, var(--snt-accent), var(--snt-primary))' -%}
+          {%- when 4 -%}
+            {%- assign tile_ph_grad = 'linear-gradient(135deg, color-mix(in srgb, var(--snt-primary), black 25%), var(--snt-accent))' -%}
+          {%- else -%}
+            {%- assign tile_ph_grad = 'linear-gradient(135deg, var(--snt-primary), color-mix(in srgb, var(--snt-primary), black 35%))' -%}
+        {%- endcase -%}
+        {%- liquid
+          assign tile_href = '#'
+          if block.settings.collection != blank
+            assign tile_href = block.settings.collection.url
+          elsif block.settings.link != blank
+            assign tile_href = block.settings.link
+          endif
+          assign tile_title = block.settings.label
+          if tile_title == blank and block.settings.collection != blank
+            assign tile_title = block.settings.collection.title
+          endif
+          if tile_title == blank
+            assign tile_title = 'Shop'
+          endif
+        -%}
+        <article
+          class="kyros-catstrip__tile{% if forloop.last %} kyros-catstrip__tile--last{% endif %}"
+          {{ block.shopify_attributes }}
+        >
+          <a href="{{ tile_href }}" class="kyros-catstrip__link snt-category-card">
+            <div class="kyros-catstrip__media">
+              {%- if block.settings.image != blank -%}
+                {%- assign cat_img_alt = block.settings.image.alt | default: tile_title | escape -%}
+                {{
+                  block.settings.image
+                  | image_url: width: 1200
+                  | image_tag:
+                    loading: 'lazy',
+                    class: 'kyros-catstrip__img',
+                    widths: '400, 600, 800, 1000, 1200',
+                    sizes: '(min-width: 990px) 25vw, 78vw',
+                    alt: cat_img_alt
+                }}
+              {%- elsif block.settings.collection != blank and block.settings.collection.image != blank -%}
+                {%- assign cat_img_alt = block.settings.collection.image.alt | default: tile_title | escape -%}
+                {{
+                  block.settings.collection.image
+                  | image_url: width: 1200
+                  | image_tag:
+                    loading: 'lazy',
+                    class: 'kyros-catstrip__img',
+                    widths: '400, 600, 800, 1000, 1200',
+                    sizes: '(min-width: 990px) 25vw, 78vw',
+                    alt: cat_img_alt
+                }}
+              {%- else -%}
+                <div class="kyros-catstrip__ph" style="background: {{ tile_ph_grad }};"></div>
+              {%- endif -%}
+            </div>
+            <div class="kyros-catstrip__copy">
+              <h2 class="kyros-catstrip__title">{{ tile_title | escape }}</h2>
+              <div class="kyros-catstrip__cta">
+                <span class="kyros-catstrip__cta-text">{{ block.settings.cta_label | escape }}</span>
+                <span class="kyros-catstrip__cta-icon" aria-hidden="true">
+                  <svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M1 5h6M5 1l4 4-4 4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </span>
+              </div>
+            </div>
+          </a>
+        </article>
+      {%- endfor -%}
+    {%- else -%}
+      {%- comment -%} Hardcoded fallback tiles when no blocks are configured {%- endcomment -%}
+      <article class="kyros-catstrip__tile">
+        <a href="/collections/bridal-sarees" class="kyros-catstrip__link snt-category-card">
+          <div class="kyros-catstrip__media">
+            <div class="kyros-catstrip__ph" style="background: linear-gradient(135deg, var(--snt-primary), var(--snt-accent));"></div>
+          </div>
+          <div class="kyros-catstrip__copy">
+            <h2 class="kyros-catstrip__title">BRIDAL SAREES</h2>
+            <div class="kyros-catstrip__cta">
+              <span class="kyros-catstrip__cta-text">SHOP NOW</span>
+              <span class="kyros-catstrip__cta-icon" aria-hidden="true">
+                <svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M1 5h6M5 1l4 4-4 4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+            </div>
+          </div>
+        </a>
+      </article>
+      <article class="kyros-catstrip__tile">
+        <a href="/collections/soft-silk" class="kyros-catstrip__link snt-category-card">
+          <div class="kyros-catstrip__media">
+            <div class="kyros-catstrip__ph" style="background: linear-gradient(135deg, color-mix(in srgb, var(--snt-primary), black 45%), var(--snt-primary));"></div>
+          </div>
+          <div class="kyros-catstrip__copy">
+            <h2 class="kyros-catstrip__title">SOFT SILK</h2>
+            <div class="kyros-catstrip__cta">
+              <span class="kyros-catstrip__cta-text">SHOP NOW</span>
+              <span class="kyros-catstrip__cta-icon" aria-hidden="true">
+                <svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M1 5h6M5 1l4 4-4 4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+            </div>
+          </div>
+        </a>
+      </article>
+      <article class="kyros-catstrip__tile">
+        <a href="/collections/silver-bridal-sarees" class="kyros-catstrip__link snt-category-card">
+          <div class="kyros-catstrip__media">
+            <div class="kyros-catstrip__ph" style="background: linear-gradient(135deg, var(--snt-accent), var(--snt-primary));"></div>
+          </div>
+          <div class="kyros-catstrip__copy">
+            <h2 class="kyros-catstrip__title">SILVER BRIDAL</h2>
+            <div class="kyros-catstrip__cta">
+              <span class="kyros-catstrip__cta-text">SHOP NOW</span>
+              <span class="kyros-catstrip__cta-icon" aria-hidden="true">
+                <svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M1 5h6M5 1l4 4-4 4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+            </div>
+          </div>
+        </a>
+      </article>
+      <article class="kyros-catstrip__tile kyros-catstrip__tile--last">
+        <a href="/collections/kurtis" class="kyros-catstrip__link snt-category-card">
+          <div class="kyros-catstrip__media">
+            <div class="kyros-catstrip__ph" style="background: linear-gradient(135deg, color-mix(in srgb, var(--snt-primary), black 25%), var(--snt-accent));"></div>
+          </div>
+          <div class="kyros-catstrip__copy">
+            <h2 class="kyros-catstrip__title">KURTIS</h2>
+            <div class="kyros-catstrip__cta">
+              <span class="kyros-catstrip__cta-text">SHOP NOW</span>
+              <span class="kyros-catstrip__cta-icon" aria-hidden="true">
+                <svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M1 5h6M5 1l4 4-4 4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+            </div>
+          </div>
+        </a>
+      </article>
+    {%- endif -%}
+  </div>
+  {%- endif -%}
+</section>
+
+<style>
+  #{{ strip_id }} {
+    --kc-gold: var(--snt-accent, #d4af37);
+    --kc-gold-deep: color-mix(in srgb, var(--snt-accent, #d4af37) 80%, var(--snt-primary, #000000));
+    --kc-gold-line: color-mix(in srgb, var(--snt-accent, #d4af37) 55%, transparent);
+    --kc-cream: var(--snt-background, #faf6ef);
+    padding: 0;
+    overflow: hidden;
+    background: color-mix(in srgb, var(--snt-primary, #000000) 55%, #000);
+  }
+  #{{ strip_id }}.kyros-catstrip--single .kyros-catstrip__single {
+    margin: 0;
+    line-height: 0;
+  }
+  #{{ strip_id }}.kyros-catstrip--single .kyros-catstrip__single-link {
+    display: block;
+    text-decoration: none;
+  }
+  #{{ strip_id }}.kyros-catstrip--single .kyros-catstrip__single-link:focus-visible {
+    outline: 2px solid var(--kc-gold);
+    outline-offset: 2px;
+  }
+  #{{ strip_id }}.kyros-catstrip--single .kyros-catstrip__single-img {
+    width: 100%;
+    height: auto;
+    display: block;
+    vertical-align: top;
+  }
+  #{{ strip_id }}.kyros-catstrip--single .kyros-catstrip__single-fallback {
+    width: 100%;
+    min-height: 280px;
+    display: block;
+    background: linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--snt-primary, #000000) 45%, black) 0%,
+      var(--snt-primary, #000000) 100%
+    );
+  }
+  #{{ strip_id }} .kyros-catstrip__grid {
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  #{{ strip_id }} .kyros-catstrip__grid::-webkit-scrollbar {
+    display: none;
+  }
+  @media screen and (min-width: 990px) {
+    #{{ strip_id }} .kyros-catstrip__grid {
+      display: grid;
+      grid-template-columns: repeat(var(--kyros-catstrip-count, 4), minmax(0, 1fr));
+      overflow-x: visible;
+      scroll-snap-type: none;
+    }
+  }
+  #{{ strip_id }} .kyros-catstrip__tile {
+    flex: 0 0 min(78vw, 320px);
+    scroll-snap-align: start;
+    border-right: 1px solid var(--kc-gold-line);
+    min-height: 380px;
+    position: relative;
+    overflow: hidden;
+  }
+  #{{ strip_id }} .kyros-catstrip__tile--last {
+    border-right: none;
+  }
+  @media screen and (min-width: 990px) {
+    #{{ strip_id }} .kyros-catstrip__tile {
+      flex: none;
+      min-height: 380px;
+    }
+  }
+  #{{ strip_id }} .kyros-catstrip__link {
+    position: relative;
+    display: block;
+    width: 100%;
+    min-height: 380px;
+    aspect-ratio: unset;
+    overflow: hidden;
+    text-decoration: none;
+    color: inherit;
+  }
+  @media screen and (min-width: 990px) {
+    #{{ strip_id }} .kyros-catstrip__link {
+      min-height: clamp(420px, 48vw, 620px);
+      aspect-ratio: unset;
+    }
+  }
+  #{{ strip_id }} .kyros-catstrip__media {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+  #{{ strip_id }} .kyros-catstrip__img,
+  #{{ strip_id }} .kyros-catstrip__ph {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    transform: scale(1);
+    transition: transform 0.65s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+  #{{ strip_id }} .kyros-catstrip__ph {
+    min-height: 100%;
+  }
+  #{{ strip_id }} .kyros-catstrip__link:hover .kyros-catstrip__img,
+  #{{ strip_id }} .kyros-catstrip__link:focus-visible .kyros-catstrip__img {
+    transform: scale(1.06);
+  }
+  #{{ strip_id }} .kyros-catstrip__link.snt-category-card {
+    border-radius: 4px;
+  }
+  #{{ strip_id }} .kyros-catstrip__link.snt-category-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 50%;
+    background: linear-gradient(
+      to top,
+      rgba(0, 0, 0, 0.75) 0%,
+      rgba(0, 0, 0, 0.3) 60%,
+      transparent 100%
+    );
+    z-index: 1;
+    pointer-events: none;
+  }
+  #{{ strip_id }} .kyros-catstrip__copy {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 2;
+    padding: 28px 18px 32px;
+    text-align: center;
+    pointer-events: none;
+  }
+  @media screen and (min-width: 990px) {
+    #{{ strip_id }} .kyros-catstrip__copy {
+      padding: 36px 20px 40px;
+    }
+  }
+  #{{ strip_id }} .kyros-catstrip__title,
+  #{{ strip_id }} .snt-category-card .card-title,
+  #{{ strip_id }} .snt-category-card .category-title {
+    position: relative;
+    z-index: 2;
+    margin: 0 0 14px;
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: clamp(0.85rem, 1.5vw, 1.1rem);
+    font-weight: 600;
+    font-style: normal;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    line-height: 1.2;
+    color: #ffffff;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+  }
+  #{{ strip_id }} .kyros-catstrip__cta,
+  #{{ strip_id }} .snt-category-card .card-cta,
+  #{{ strip_id }} .snt-category-card .shop-now {
+    position: relative;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 6px 18px;
+    margin-top: 0;
+    border: 1px solid color-mix(in srgb, var(--snt-accent, #d4af37) 65%, transparent);
+    color: var(--snt-accent, #d4af37);
+    background: transparent;
+    pointer-events: none;
+    transition:
+      background 0.3s ease,
+      color 0.3s ease,
+      border-color 0.3s ease;
+  }
+  #{{ strip_id }} .kyros-catstrip__cta-text {
+    font-family: 'Jost', sans-serif;
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--snt-accent, #d4af37);
+    transition: color 0.3s ease;
+  }
+  #{{ strip_id }} .kyros-catstrip__cta-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: auto;
+    height: auto;
+    border: none;
+    background: none;
+    color: inherit;
+  }
+  #{{ strip_id }} .kyros-catstrip__link:hover .kyros-catstrip__cta,
+  #{{ strip_id }} .kyros-catstrip__link:focus-visible .kyros-catstrip__cta,
+  #{{ strip_id }} .snt-category-card:hover .card-cta,
+  #{{ strip_id }} .snt-category-card:hover .shop-now {
+    background: var(--snt-accent, #d4af37);
+    border-color: var(--snt-accent, #d4af37);
+    color: var(--snt-primary, #000000);
+  }
+  #{{ strip_id }} .kyros-catstrip__link:hover .kyros-catstrip__cta-text,
+  #{{ strip_id }} .kyros-catstrip__link:focus-visible .kyros-catstrip__cta-text {
+    color: var(--snt-primary, #000000);
+  }
+  #{{ strip_id }} .kyros-catstrip__link:focus-visible {
+    outline: 2px solid var(--kc-gold);
+    outline-offset: 2px;
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Category strip",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "Layout",
+      "options": [
+        { "value": "single_image", "label": "Single image strip" },
+        { "value": "tiles", "label": "Category tiles" }
+      ],
+      "default": "single_image"
+    },
+    {
+      "type": "image_picker",
+      "id": "strip_image",
+      "label": "Strip image",
+      "info": "Used for Single image strip. Overrides image URL when set."
+    },
+    {
+      "type": "text",
+      "id": "strip_image_url",
+      "label": "Strip image URL (optional)",
+      "info": "External image when no file is selected. Leave blank to show a gradient placeholder."
+    },
+    {
+      "type": "collection",
+      "id": "strip_collection",
+      "label": "Strip collection",
+      "info": "Pick a collection to link the single-image strip. Overrides “Strip link” when set."
+    },
+    {
+      "type": "url",
+      "id": "strip_link",
+      "label": "Strip link (fallback)",
+      "info": "Optional URL if no collection is selected (e.g. /collections/all)."
+    },
+    {
+      "type": "text",
+      "id": "strip_alt",
+      "label": "Strip image alt text",
+      "default": "Shop by category"
+    },
+    {
+      "type": "text",
+      "id": "accessibility_label",
+      "label": "Accessibility label",
+      "default": "Shop by category"
+    }
+  ],
+  "max_blocks": 4,
+  "blocks": [
+    {
+      "type": "category",
+      "name": "Category",
+      "settings": [
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "Collection",
+          "info": "Choose the collection this tile opens. Best way to link — no typing URLs."
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image",
+          "info": "Optional. Uses collection image when empty and a collection is selected."
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Title",
+          "info": "Optional. Uses collection name when blank.",
+          "default": "Women's Ethnic"
+        },
+        {
+          "type": "text",
+          "id": "cta_label",
+          "label": "CTA text",
+          "default": "SHOP NOW"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Custom link (optional)",
+          "info": "Only used if “Collection” is empty. For any non-collection URL."
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Category strip",
+      "settings": {
+        "layout": "tiles"
+      },
+      "blocks": [
+        {
+          "type": "category",
+          "settings": {
+            "collection": "bridal-sarees",
+            "label": "BRIDAL SAREES",
+            "cta_label": "SHOP NOW"
+          }
+        },
+        {
+          "type": "category",
+          "settings": {
+            "collection": "soft-silk",
+            "label": "SOFT SILK",
+            "cta_label": "SHOP NOW"
+          }
+        },
+        {
+          "type": "category",
+          "settings": {
+            "collection": "silver-bridal-sarees",
+            "label": "SILVER BRIDAL",
+            "cta_label": "SHOP NOW"
+          }
+        },
+        {
+          "type": "category",
+          "settings": {
+            "collection": "kurtis",
+            "label": "KURTIS",
+            "cta_label": "SHOP NOW"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

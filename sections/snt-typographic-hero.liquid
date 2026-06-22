@@ -1,0 +1,432 @@
+{% comment %}
+  SNT — Typographic Hero
+  Pure text hero (no images). Cream background with animated fade-up content.
+{% endcomment %}
+
+{%- liquid
+  assign s = section.settings
+  assign u = s.shop_now_link | default: routes.collections_url
+  assign v = s.story_link | default: '/pages/about-us'
+-%}
+
+<section
+  class="snt-typo-hero"
+  id="snt-typo-hero-{{ section.id }}"
+  aria-label="{{ s.aria_label | default: 'Sri Nandhini Tex hero' | escape }}"
+  {{ section.shopify_attributes }}
+>
+  <div class="snt-typo-hero__inner">
+    <div class="snt-typo-hero__ornament">
+      <span class="snt-typo-hero__rule snt-typo-hero__rule--ornament" aria-hidden="true"></span>
+      <span class="snt-typo-hero__eyebrow">{{ s.eyebrow | default: '— Sri Nandhini Tex —' | escape }}</span>
+      <span class="snt-typo-hero__rule snt-typo-hero__rule--ornament" aria-hidden="true"></span>
+    </div>
+
+    <h1 class="snt-typo-hero__heading">
+      {{ s.heading_html | default: 'Where <em>Elegance</em><br>Meets Tradition' }}
+    </h1>
+
+    <div class="snt-typo-hero__divider" aria-hidden="true">
+      <span class="snt-typo-hero__rule snt-typo-hero__rule--divider"></span>
+      <span class="snt-typo-hero__diamond">✦</span>
+      <span class="snt-typo-hero__rule snt-typo-hero__rule--divider"></span>
+    </div>
+
+    <p class="snt-typo-hero__tagline">
+      {{ s.tagline | default: 'Elampillai Handwoven Silk · Est. 2020' | escape }}
+    </p>
+
+    <div class="snt-typo-hero__actions">
+      {%- if s.shop_now_label != blank -%}
+        <a class="snt-typo-hero__btn snt-typo-hero__btn--primary" href="{{ u }}">
+          {{ s.shop_now_label | default: 'Shop Now' | escape }}
+        </a>
+      {%- endif -%}
+      {%- if s.story_label != blank -%}
+        <a class="snt-typo-hero__btn snt-typo-hero__btn--ghost" href="{{ v }}">
+          {{ s.story_label | default: 'Our Story' | escape }}
+        </a>
+      {%- endif -%}
+    </div>
+
+    {%- if section.blocks.size > 0 -%}
+      <ul class="snt-typo-hero__badges" role="list">
+        {%- for block in section.blocks -%}
+          {%- if block.type == 'badge' -%}
+            <li class="snt-typo-hero__badge" {{ block.shopify_attributes }}>
+              {%- if block.settings.icon != blank -%}
+                <span class="snt-typo-hero__badge-icon" aria-hidden="true">{{ block.settings.icon }}</span>
+              {%- endif -%}
+              <span class="snt-typo-hero__badge-text">{{ block.settings.text | escape }}</span>
+            </li>
+          {%- endif -%}
+        {%- endfor -%}
+      </ul>
+    {%- endif -%}
+  </div>
+</section>
+
+<style>
+  #snt-typo-hero-{{ section.id }}.snt-typo-hero {
+    position: relative;
+    overflow: hidden;
+    background: #F5EDD8;
+    border-bottom: 2.5px solid #8B6914;
+    padding: 72px 40px 64px;
+    text-align: center;
+  }
+
+  #snt-typo-hero-{{ section.id }}.snt-typo-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 100%, rgba(139, 105, 20, 0.06), transparent 60%);
+    pointer-events: none;
+  }
+
+  #snt-typo-hero-{{ section.id }} .snt-typo-hero__inner {
+    position: relative;
+    z-index: 1;
+    max-width: 920px;
+    margin: 0 auto;
+  }
+
+  #snt-typo-hero-{{ section.id }} .snt-typo-hero__ornament {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 24px;
+    opacity: 0;
+    animation: sntTypoFadeUp 0.7s ease 0.1s forwards;
+  }
+
+  #snt-typo-hero-{{ section.id }} .snt-typo-hero__rule--ornament {
+    display: inline-block;
+    width: 48px;
+    height: 1px;
+    background: #8B6914;
+    opacity: 0.4;
+  }
+
+  #snt-typo-hero-{{ section.id }} .snt-typo-hero__eyebrow {
+    font-family: 'Jost', 'Segoe UI', system-ui, sans-serif;
+    font-size: 9px;
+    color: #8B6914;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+
+  #snt-typo-hero-{{ section.id }} .snt-typo-hero__heading {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: clamp(40px, 6vw, 72px);
+    font-weight: 400;
+    color: #1A1A1A;
+    letter-spacing: 0.05em;
+    line-height: 1.15;
+    margin: 0 0 28px;
+    opacity: 0;
+    animation: sntTypoFadeUp 0.8s ease 0.22s forwards;
+  }
+
+  #snt-typo-hero-{{ section.id }} .snt-typo-hero__heading em {
+    color: #8B6914;
+    font-style: italic;
+    font-weight: 400;
+  }
+
+  #snt-typo-hero-{{ section.id }} .snt-typo-hero__divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    margin: 0 auto 18px;
+    max-width: 260px;
+    opacity: 0;
+    animation: sntTypoFadeUp 0.7s ease 0.38s forwards;
+  }
+
+  #snt-typo-hero-{{ section.id }} .snt-typo-hero__rule--divider {
+    flex: 1;
+    max-width: 80px;
+    height: 1px;
+    background: #8B6914;
+    opacity: 0.35;
+  }
+
+  #snt-typo-hero-{{ section.id }} .snt-typo-hero__diamond {
+    color: #8B6914;
+    font-size: 13px;
+    letter-spacing: 5px;
+    line-height: 1;
+  }
+
+  #snt-typo-hero-{{ section.id }} .snt-typo-hero__tagline {
+    margin: 0 0 32px;
+    font-family: 'Jost', 'Segoe UI', system-ui, sans-serif;
+    font-size: 10px;
+    color: #7A7A7A;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    opacity: 0;
+    animation: sntTypoFadeUp 0.7s ease 0.48s forwards;
+  }
+
+  #snt-typo-hero-{{ section.id }} .snt-typo-hero__actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    opacity: 0;
+    animation: sntTypoFadeUp 0.7s ease 0.58s forwards;
+  }
+
+  #snt-typo-hero-{{ section.id }} .snt-typo-hero__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px 36px;
+    font-family: 'Jost', 'Segoe UI', system-ui, sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border-radius: 1px;
+    transition: background 0.22s ease, color 0.22s ease, transform 0.22s ease,
+      box-shadow 0.22s ease, border-color 0.22s ease;
+    cursor: pointer;
+  }
+
+  #snt-typo-hero-{{ section.id }} .snt-typo-hero__btn--primary {
+    background: #8B6914;
+    color: #F5EDD8;
+    border: 1.5px solid #8B6914;
+  }
+
+  #snt-typo-hero-{{ section.id }} .snt-typo-hero__btn--primary:hover,
+  #snt-typo-hero-{{ section.id }} .snt-typo-hero__btn--primary:focus-visible {
+    background: #6B5010;
+    border-color: #6B5010;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(139, 105, 20, 0.3);
+    outline: none;
+  }
+
+  #snt-typo-hero-{{ section.id }} .snt-typo-hero__btn--ghost {
+    background: transparent;
+    color: #8B6914;
+    border: 1.5px solid #8B6914;
+  }
+
+  #snt-typo-hero-{{ section.id }} .snt-typo-hero__btn--ghost:hover,
+  #snt-typo-hero-{{ section.id }} .snt-typo-hero__btn--ghost:focus-visible {
+    background: rgba(139, 105, 20, 0.07);
+    transform: translateY(-1px);
+    outline: none;
+  }
+
+  #snt-typo-hero-{{ section.id }} .snt-typo-hero__badges {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 28px;
+    margin: 28px 0 0;
+    padding: 0;
+    list-style: none;
+    opacity: 0;
+    animation: sntTypoFadeUp 0.7s ease 0.7s forwards;
+  }
+
+  #snt-typo-hero-{{ section.id }} .snt-typo-hero__badge {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'Jost', 'Segoe UI', system-ui, sans-serif;
+    font-size: 10px;
+    color: #7A7A7A;
+    letter-spacing: 0.02em;
+  }
+
+  #snt-typo-hero-{{ section.id }} .snt-typo-hero__badge-icon {
+    font-size: 12px;
+    line-height: 1;
+  }
+
+  @keyframes sntTypoFadeUp {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #snt-typo-hero-{{ section.id }} .snt-typo-hero__ornament,
+    #snt-typo-hero-{{ section.id }} .snt-typo-hero__heading,
+    #snt-typo-hero-{{ section.id }} .snt-typo-hero__divider,
+    #snt-typo-hero-{{ section.id }} .snt-typo-hero__tagline,
+    #snt-typo-hero-{{ section.id }} .snt-typo-hero__actions,
+    #snt-typo-hero-{{ section.id }} .snt-typo-hero__badges {
+      opacity: 1;
+      animation: none;
+    }
+  }
+
+  @media screen and (max-width: 640px) {
+    #snt-typo-hero-{{ section.id }}.snt-typo-hero {
+      padding: 52px 20px 48px;
+    }
+    #snt-typo-hero-{{ section.id }} .snt-typo-hero__heading {
+      font-size: clamp(32px, 9vw, 48px);
+    }
+    #snt-typo-hero-{{ section.id }} .snt-typo-hero__badges {
+      gap: 12px;
+    }
+    #snt-typo-hero-{{ section.id }} .snt-typo-hero__actions {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 12px;
+    }
+    #snt-typo-hero-{{ section.id }} .snt-typo-hero__btn {
+      width: 100%;
+    }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "SNT Typographic Hero",
+  "tag": "section",
+  "class": "snt-typo-hero-section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Top eyebrow"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow text",
+      "default": "— Sri Nandhini Tex —"
+    },
+    {
+      "type": "header",
+      "content": "Main heading"
+    },
+    {
+      "type": "richtext",
+      "id": "heading_html",
+      "label": "Heading (HTML allowed — use <em> for gold italic)",
+      "default": "<p>Where <em>Elegance</em><br>Meets Tradition</p>"
+    },
+    {
+      "type": "header",
+      "content": "Tagline"
+    },
+    {
+      "type": "text",
+      "id": "tagline",
+      "label": "Tagline",
+      "default": "Elampillai Handwoven Silk · Est. 2020"
+    },
+    {
+      "type": "header",
+      "content": "Buttons"
+    },
+    {
+      "type": "text",
+      "id": "shop_now_label",
+      "label": "Primary button label",
+      "default": "Shop Now"
+    },
+    {
+      "type": "url",
+      "id": "shop_now_link",
+      "label": "Primary button link"
+    },
+    {
+      "type": "text",
+      "id": "story_label",
+      "label": "Secondary button label",
+      "default": "Our Story"
+    },
+    {
+      "type": "url",
+      "id": "story_link",
+      "label": "Secondary button link"
+    },
+    {
+      "type": "header",
+      "content": "Accessibility"
+    },
+    {
+      "type": "text",
+      "id": "aria_label",
+      "label": "Section aria-label",
+      "default": "Sri Nandhini Tex hero"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "badge",
+      "name": "Trust badge",
+      "settings": [
+        {
+          "type": "text",
+          "id": "icon",
+          "label": "Icon (emoji)",
+          "default": "🧵"
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Label",
+          "default": "Direct from Weavers"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "SNT Typographic Hero",
+      "blocks": [
+        {
+          "type": "badge",
+          "settings": {
+            "icon": "🧵",
+            "text": "Direct from Weavers"
+          }
+        },
+        {
+          "type": "badge",
+          "settings": {
+            "icon": "📦",
+            "text": "COD — No Advance"
+          }
+        },
+        {
+          "type": "badge",
+          "settings": {
+            "icon": "🚚",
+            "text": "Free Shipping ₹999+"
+          }
+        },
+        {
+          "type": "badge",
+          "settings": {
+            "icon": "✅",
+            "text": "214K+ Customers"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

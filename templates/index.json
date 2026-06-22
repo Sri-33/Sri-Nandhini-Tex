@@ -1,0 +1,405 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "snt_split_banner": {
+      "type": "snt-split-banner",
+      "settings": {
+        "image": "shopify://shop_images/IMG_3427.jpg",
+        "eyebrow": "✦ Elampillai Silk Collection ✦",
+        "heading": "Where Elegance\nMeets Tradition",
+        "subtext": "Handwoven silk sarees direct from Elampillai weavers. COD available.",
+        "button_label": "Shop Now",
+        "button_url": "shopify://collections/all"
+      }
+    },
+    "snt_collections_grid": {
+      "type": "snt-collections-grid",
+      "blocks": {
+        "collection_tab_b3UdRz": {
+          "type": "collection_tab",
+          "settings": {
+            "collection": "mayura-silk-sarees",
+            "tab_label": "Mayura Silk Saree",
+            "collection_handle": ""
+          }
+        },
+        "collection_tab_FR7KHn": {
+          "type": "collection_tab",
+          "settings": {
+            "collection": "sungudi-cotton",
+            "tab_label": "Sungudi Cotton",
+            "collection_handle": ""
+          }
+        },
+        "tab_vairaoosi": {
+          "type": "collection_tab",
+          "settings": {
+            "collection": "kanchi-silk-saree",
+            "tab_label": "Kanchii Silk Sarees",
+            "collection_handle": "vairaoosi-sarees"
+          }
+        },
+        "collection_tab_4D4WAV": {
+          "type": "collection_tab",
+          "settings": {
+            "collection": "kalyani-cotton",
+            "tab_label": "Kalyani Cotton Saree",
+            "collection_handle": ""
+          }
+        },
+        "tab_celebrity": {
+          "type": "collection_tab",
+          "settings": {
+            "collection": "space-silk-sarees",
+            "tab_label": "space silk sarees",
+            "collection_handle": "celebrity-collections"
+          }
+        },
+        "tab_cotton": {
+          "type": "collection_tab",
+          "settings": {
+            "collection": "half-sarees",
+            "tab_label": "Half Sarees",
+            "collection_handle": "cotton-sarees"
+          }
+        },
+        "tab_kurtis": {
+          "type": "collection_tab",
+          "settings": {
+            "collection": "soft-silk-saree",
+            "tab_label": "Soft Silk Saree",
+            "collection_handle": "kurtis"
+          }
+        },
+        "tab_fancy": {
+          "type": "collection_tab",
+          "settings": {
+            "collection": "neelambari-silk-saree",
+            "tab_label": "Neelambari Silk Sarees",
+            "collection_handle": "fancy-collection"
+          }
+        },
+        "collection_tab_796cdW": {
+          "type": "collection_tab",
+          "settings": {
+            "collection": "tissue-sarees",
+            "tab_label": "Tissue sarees",
+            "collection_handle": ""
+          }
+        },
+        "tab_bridal": {
+          "type": "collection_tab",
+          "disabled": true,
+          "settings": {
+            "collection": "kanchi-silk-saree",
+            "tab_label": "Bridal Sarees",
+            "collection_handle": "bridal-sarees"
+          }
+        },
+        "tab_silver_bridal": {
+          "type": "collection_tab",
+          "settings": {
+            "collection": "vairaoosi-sarees",
+            "tab_label": "vairaoosi sarees",
+            "collection_handle": "silver-bridal-sarees"
+          }
+        },
+        "collection_tab_LLwiRn": {
+          "type": "collection_tab",
+          "settings": {
+            "collection": "offer-sarees",
+            "tab_label": "Offer Sarees",
+            "collection_handle": ""
+          }
+        },
+        "tab_soft_silk": {
+          "type": "collection_tab",
+          "settings": {
+            "collection": "warm-silk-sarees",
+            "tab_label": "warm silk sarees",
+            "collection_handle": "soft-silk"
+          }
+        }
+      },
+      "block_order": [
+        "collection_tab_b3UdRz",
+        "collection_tab_FR7KHn",
+        "tab_vairaoosi",
+        "collection_tab_4D4WAV",
+        "tab_celebrity",
+        "tab_cotton",
+        "tab_kurtis",
+        "tab_fancy",
+        "collection_tab_796cdW",
+        "tab_bridal",
+        "tab_silver_bridal",
+        "collection_tab_LLwiRn",
+        "tab_soft_silk"
+      ],
+      "settings": {
+        "eyebrow": "Explore Our Collections",
+        "title": "Shop by Collection",
+        "products_per_tab": 8,
+        "view_all_text": "View all"
+      }
+    },
+    "kyros_categories": {
+      "type": "category-strip",
+      "blocks": {
+        "t1": {
+          "type": "category",
+          "settings": {
+            "collection": "bridal-sarees",
+            "image": "shopify://shop_images/kling_20260322___A_real_bea_4758_0.png",
+            "label": "BRIDAL SAREES",
+            "cta_label": "SHOP NOW",
+            "link": "shopify://collections/bridal-sarees"
+          }
+        },
+        "t2": {
+          "type": "category",
+          "settings": {
+            "collection": "kanchi-silk-saree",
+            "image": "shopify://shop_images/kling_20260325___A_real_bea_5010_0.png",
+            "label": "SOFT SILK",
+            "cta_label": "SHOP NOW",
+            "link": "shopify://collections/soft-silk"
+          }
+        },
+        "t3": {
+          "type": "category",
+          "settings": {
+            "collection": "space-silk-sarees",
+            "image": "shopify://shop_images/kling_20260326___A_real_bea_645_1_1.png",
+            "label": "Fancy sarees",
+            "cta_label": "SHOP NOW",
+            "link": "shopify://collections/silver-bridal-sarees"
+          }
+        },
+        "t4": {
+          "type": "category",
+          "settings": {
+            "collection": "rayon-tops",
+            "image": "shopify://shop_images/kling_20260322___A_real_bea_492_02.png",
+            "label": "KURTIS",
+            "cta_label": "SHOP NOW",
+            "link": "shopify://collections/kurtis"
+          }
+        }
+      },
+      "block_order": [
+        "t1",
+        "t2",
+        "t3",
+        "t4"
+      ],
+      "settings": {
+        "layout": "tiles",
+        "strip_image_url": "",
+        "strip_collection": "",
+        "strip_link": "shopify://collections/all",
+        "strip_alt": "Shop by category — Sarees, Kurtis, and more",
+        "accessibility_label": "Shop by category"
+      }
+    },
+    "kyros_editorial_1": {
+      "type": "editorial-feature",
+      "settings": {
+        "image_position": "left",
+        "image": "shopify://shop_images/IMG_3969.jpg",
+        "placeholder_fallback": "saree_hero",
+        "placeholder_alt": "Sri Nandhini Tex",
+        "eyebrow": "New Season",
+        "heading": "Crafted for\nEvery Occasion",
+        "body": "<p>Thoughtfully made pieces for celebrations, workdays, and everything between.</p>",
+        "cta_label": "Shop the edit →",
+        "cta_link": "shopify://collections/kanchi-silk-saree"
+      }
+    },
+    "kyros_products": {
+      "type": "product-grid",
+      "settings": {
+        "subheading": "— Bestsellers —",
+        "heading": "Most Loved Pieces",
+        "collection": "half-sarees",
+        "collection_fallback": "all",
+        "header_style": "standard",
+        "products_limit": 8,
+        "show_view_all": false,
+        "view_all_label": "VIEW ALL",
+        "view_all_url": ""
+      }
+    },
+    "kyros_new_arrivals": {
+      "type": "product-grid",
+      "settings": {
+        "subheading": "— JUST LANDED —",
+        "heading": "New Arrivals",
+        "collection": "kanchi-silk-saree",
+        "collection_fallback": "all",
+        "header_style": "featured",
+        "products_limit": 8,
+        "show_view_all": true,
+        "view_all_label": "VIEW ALL NEW ARRIVALS",
+        "view_all_url": "shopify://collections/new-arrivals"
+      }
+    },
+    "snt_video_grid": {
+      "type": "video-grid",
+      "blocks": {
+        "v1": {
+          "type": "video",
+          "settings": {
+            "video": "shopify://files/videos/copy_BA3EDBD9-4835-46CB-BDD4-E3758C088DDF.MOV",
+            "video_url": "",
+            "caption": "Warm Silk Saree",
+            "link": ""
+          }
+        },
+        "v2": {
+          "type": "video",
+          "settings": {
+            "video": "shopify://files/videos/copy_5AE02ED4-8685-45EB-9ADB-71A58C411365.MOV",
+            "video_url": "",
+            "caption": "Warm Silk Saree",
+            "link": ""
+          }
+        },
+        "v3": {
+          "type": "video",
+          "settings": {
+            "video": "shopify://files/videos/copy_8A817391-E3BD-466F-AE6E-EF5354D73BFA.MOV",
+            "video_url": "",
+            "caption": "Warm Silk Saree",
+            "link": ""
+          }
+        }
+      },
+      "block_order": [
+        "v1",
+        "v2",
+        "v3"
+      ],
+      "settings": {
+        "subheading": "Silk in Motion",
+        "heading": "Feel the Saree",
+        "gap": 16,
+        "background": "#ffffff",
+        "heading_color": "#1c1c1a",
+        "padding_top": 60,
+        "padding_bottom": 60
+      }
+    },
+    "snt_stats": {
+      "type": "snt-stats",
+      "disabled": true,
+      "settings": {
+        "tagline": "6 years of crafting premium silk sarees from Elampillai, Salem, Tamil Nadu"
+      }
+    },
+    "kyros_philosophy": {
+      "type": "philosophy",
+      "settings": {
+        "quote": "We weave heritage into every thread — it is how we honour tradition.",
+        "attribution": "— Sri Nandhini Tex, Elampillai"
+      }
+    },
+    "kyros_editorial_2": {
+      "type": "editorial-feature",
+      "disabled": true,
+      "settings": {
+        "image_position": "right",
+        "placeholder_fallback": "saree_hero",
+        "placeholder_alt": "Sri Nandhini Tex",
+        "eyebrow": "Men's & Fusion",
+        "heading": "Quiet\nConfidence",
+        "body": "<p>Refined silhouettes and considered details for him — and for every fusion moment.</p>",
+        "cta_label": "Discover the range →",
+        "cta_link": "shopify://collections/all"
+      }
+    },
+    "kyros_press": {
+      "type": "press-strip",
+      "disabled": true,
+      "settings": {
+        "label": "As seen in",
+        "publications": "Vogue India · Harper's Bazaar · Elle India · Femina"
+      }
+    },
+    "kyros_insta": {
+      "type": "instagram-strip",
+      "blocks": {
+        "i1": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/e49e7e1e-6dd4-4fae-b900-21bf768e1278_19557658-1db8-468a-892e-d73cfbe53091.jpg"
+          }
+        },
+        "i2": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/e13f1178-4313-4b87-89e1-28980724df4c_f2161d0f-d7af-4605-8232-8bcc02afe123.jpg"
+          }
+        },
+        "i3": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/0d7333a2-5636-4bd4-a73b-a366448c94ba_8586042a-2344-4f45-bae6-12993403720b.jpg"
+          }
+        },
+        "i4": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/c72b17c7-7fe6-48a9-a5dc-c7ee75ea18ec_a1a44cfd-c62a-42f0-ab3e-9eb326d4c041.jpg"
+          }
+        },
+        "i5": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/3180d0b6-e906-4da9-b2cc-f42ef602841b_ba089702-256a-44e1-9155-8fdf5aa1d2f0.jpg"
+          }
+        },
+        "i6": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/207959b7-2583-48ad-bad5-fd43a3f6f22e_91a4dd9e-f1e1-453c-a2cc-0759495fa263.jpg"
+          }
+        }
+      },
+      "block_order": [
+        "i1",
+        "i2",
+        "i3",
+        "i4",
+        "i5",
+        "i6"
+      ],
+      "settings": {
+        "heading": "Follow us on Instagram",
+        "profile_url": "https://www.instagram.com/elampillaisarees11/"
+      }
+    }
+  },
+  "order": [
+    "snt_split_banner",
+    "snt_collections_grid",
+    "kyros_categories",
+    "kyros_editorial_1",
+    "kyros_products",
+    "kyros_new_arrivals",
+    "snt_video_grid",
+    "snt_stats",
+    "kyros_philosophy",
+    "kyros_editorial_2",
+    "kyros_press",
+    "kyros_insta"
+  ]
+}

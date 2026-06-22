@@ -1,0 +1,232 @@
+/* Kyros collection template */
+.template-collection .collection-hero,
+.template-collection .kyros-collection-banner {
+  min-height: 280px;
+  text-align: center !important;
+  padding: 60px 40px 40px !important;
+  background: #faf7f2 !important;
+  border-radius: 0 !important;
+}
+
+.template-collection .collection-hero__title,
+.template-collection .kyros-collection-banner__title {
+  font-family: var(--kyros-font-ui, 'DM Sans', sans-serif) !important;
+  font-size: clamp(36px, 5vw, 52px) !important;
+  font-weight: 500 !important;
+  font-style: normal !important;
+  letter-spacing: 0.03em !important;
+  color: #000000 !important;
+  line-height: 1.1 !important;
+  margin: 0 !important;
+}
+
+.template-collection .collection-hero__description.collection-description,
+.template-collection .collection-description,
+.template-collection .collection-hero__description {
+  font-family: var(--kyros-font-ui, 'DM Sans', sans-serif) !important;
+  font-style: normal !important;
+  font-size: 16px !important;
+  color: #7a6b7c !important;
+  max-width: 600px !important;
+  margin: 0 auto 16px !important;
+  text-align: center !important;
+  line-height: 1.6 !important;
+  display: -webkit-box !important;
+  -webkit-line-clamp: 3 !important;
+  -webkit-box-orient: vertical !important;
+  overflow: hidden !important;
+}
+
+.template-collection .facets__summary,
+.template-collection .facet-filters__sort,
+.template-collection .mobile-facets__open {
+  border-radius: 0 !important;
+}
+
+/* --- Product grid (collection): explicit columns + gap (do not zero gap) --- */
+@media screen and (min-width: 991px) {
+  .template-collection ul#product-grid.grid.product-grid {
+    display: grid !important;
+    grid-template-columns: repeat(4, 1fr) !important;
+    gap: 20px !important;
+    row-gap: 20px !important;
+    column-gap: 20px !important;
+    padding: 0 40px !important;
+    max-width: 1320px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    list-style: none !important;
+  }
+}
+
+@media screen and (max-width: 990px) {
+  .template-collection ul#product-grid.grid.product-grid {
+    display: grid !important;
+    grid-template-columns: repeat(3, 1fr) !important;
+    gap: 16px !important;
+    padding: 0 24px !important;
+    max-width: 1320px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    list-style: none !important;
+  }
+}
+
+@media screen and (max-width: 768px) {
+  .template-collection ul#product-grid.grid.product-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 12px !important;
+    padding: 0 16px !important;
+  }
+}
+
+/* Grid: avoid clipping first card; only target product list */
+.template-collection ul#product-grid.grid.product-grid {
+  overflow: visible !important;
+  box-sizing: border-box !important;
+}
+
+.template-collection #product-grid .grid__item {
+  padding-bottom: 0 !important;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  overflow: visible !important;
+}
+
+/*
+ * Dawn .ratio uses display:flex with default ROW — .card__media + inner .card__content
+ * sit side-by-side (tiny image + grey gap). Force vertical stacking on collection cards.
+ */
+.template-collection .card-wrapper.card-product .card.card--product,
+.template-collection .card-wrapper.card-product .card {
+  display: flex !important;
+  flex-direction: column !important;
+  width: 100% !important;
+  align-items: stretch !important;
+}
+
+.template-collection .card-wrapper.card-product .card__inner.ratio {
+  display: flex !important;
+  flex-direction: column !important;
+  width: 100% !important;
+  align-items: stretch !important;
+}
+
+/* Drop flexbox ratio shim; we use aspect-ratio on the media box instead */
+.template-collection .card-wrapper.card-product .card__inner.ratio::before {
+  display: none !important;
+}
+
+.template-collection .card-wrapper.card-product .card__media,
+.template-collection .card-wrapper.card-product .card-product__image-wrap,
+.template-collection .collection .product-card .card__media {
+  position: relative !important;
+  top: auto !important;
+  right: auto !important;
+  bottom: auto !important;
+  left: auto !important;
+  aspect-ratio: 3 / 4 !important;
+  width: 100% !important;
+  height: auto !important;
+  flex-shrink: 0 !important;
+  overflow: hidden !important;
+  display: block !important;
+  margin: 0 !important;
+}
+
+.template-collection .card-wrapper.card-product .card__inner.ratio .card__media {
+  margin: 0 !important;
+  width: 100% !important;
+}
+
+.template-collection .card-wrapper.card-product .card .media {
+  position: absolute !important;
+  top: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.template-collection .card-wrapper.card-product .card__media img,
+.template-collection .card-wrapper.card-product .card--product img,
+.template-collection .collection .product-card img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  object-position: center top !important;
+  display: block !important;
+}
+
+/* Inner .card__inner > .card__content (overlay slot): full width in column stack */
+.template-collection .card-wrapper.card-product .card__inner > .card__content {
+  width: 100% !important;
+  flex: 0 0 auto !important;
+}
+
+/* Direct child of .card only — main footer (title, price, CTA), not inner overlay */
+.template-collection .card-wrapper.card-product .card > .card__content {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  grid-template-rows: unset !important;
+  padding: 0 !important;
+  width: 100% !important;
+  flex: 1 1 auto !important;
+}
+
+.template-collection .card-wrapper.card-product .card .card__information {
+  width: 100% !important;
+  flex: 0 1 auto !important;
+  padding: 14px 16px !important;
+}
+
+.template-collection .card-wrapper.card-product .card > .card__content .card__information {
+  flex: 0 0 auto;
+}
+
+.template-collection .card-wrapper.card-product .card > .card__content .quick-add,
+.template-collection .card-wrapper.card-product .card > .card__content quick-add-bulk {
+  grid-row-start: unset !important;
+  position: relative !important;
+  bottom: auto !important;
+  left: auto !important;
+  right: auto !important;
+  top: auto !important;
+  transform: none !important;
+  margin: 0 0 0.5rem !important;
+  width: 100% !important;
+}
+
+.template-collection .collection .product-card__cta,
+.template-collection .product-card__cta,
+.template-collection .card-wrapper.card-product .card-product__btn,
+.template-collection .card-wrapper.card-product .product-card__form {
+  position: relative !important;
+  display: block !important;
+  margin: 0 16px 16px !important;
+  width: calc(100% - 32px) !important;
+  max-width: calc(100% - 32px) !important;
+  box-sizing: border-box !important;
+  transform: none !important;
+  top: auto !important;
+  left: auto !important;
+  right: auto !important;
+  flex-shrink: 0;
+}
+
+.template-collection .card-wrapper.card-product .product-card__form .product-card__cta {
+  width: 100% !important;
+  margin: 0 !important;
+}
+
+.template-collection .facet-checkbox > label,
+.template-collection .facets__disclosure-vertical .facets__summary {
+  border-radius: 0 !important;
+}
+
+.template-collection .active-facets__button {
+  border-radius: 0 !important;
+}

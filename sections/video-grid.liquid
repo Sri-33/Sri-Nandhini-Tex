@@ -1,0 +1,562 @@
+{%- liquid
+  assign sid = section.id | replace: '_', '' | replace: '-', ''
+-%}
+
+<section
+  id="snt-vg-{{ sid }}"
+  class="snt-vg"
+  style="--snt-vg-gap: {{ section.settings.gap }}px;"
+>
+  <div class="snt-vg__inner">
+    {%- if section.settings.heading != blank or section.settings.subheading != blank -%}
+      <div class="snt-vg__header">
+        {%- if section.settings.subheading != blank -%}
+          <p class="snt-vg__eyebrow">{{ section.settings.subheading | escape }}</p>
+        {%- endif -%}
+        {%- if section.settings.heading != blank -%}
+          <h2 class="snt-vg__title">{{ section.settings.heading | escape }}</h2>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    {%- if section.blocks.size > 0 -%}
+      <div class="snt-vg__viewport">
+        <button
+          type="button"
+          class="snt-vg__arrow snt-vg__arrow--prev"
+          data-snt-vg-prev
+          aria-label="Previous videos"
+          hidden
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+
+        <div class="snt-vg__track" data-snt-vg-track>
+          {%- for block in section.blocks -%}
+            {%- liquid
+              assign video = block.settings.video
+              assign mp4_src = ''
+              if video != blank
+                for source in video.sources
+                  if source.format == 'mp4'
+                    assign mp4_src = source.url
+                  endif
+                endfor
+                if mp4_src == '' and video.sources.size > 0
+                  assign mp4_src = video.sources.first.url
+                endif
+              endif
+              if mp4_src == '' and block.settings.video_url != blank
+                assign mp4_src = block.settings.video_url
+              endif
+            -%}
+
+            <div class="snt-vg__card" {{ block.shopify_attributes }}>
+              <div class="snt-vg__media" data-snt-vg-media>
+                {%- if mp4_src != blank -%}
+                  <video
+                    class="snt-vg__video"
+                    data-snt-vg-video
+                    muted
+                    loop
+                    playsinline
+                    preload="metadata"
+                    {% if video != blank and video.preview_image != blank %}poster="{{ video.preview_image | image_url: width: 480 }}"{% endif %}
+                  >
+                    <source src="{{ mp4_src }}" type="video/mp4">
+                  </video>
+
+                  <button
+                    type="button"
+                    class="snt-vg__sound"
+                    data-snt-vg-sound
+                    aria-label="Unmute video"
+                    aria-pressed="false"
+                  >
+                    <span class="snt-vg__sound-icon snt-vg__sound-icon--muted" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" focusable="false"><path d="M11 5L6 9H3v6h3l5 4V5z" fill="currentColor"/><path d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                    </span>
+                    <span class="snt-vg__sound-icon snt-vg__sound-icon--on" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" focusable="false"><path d="M11 5L6 9H3v6h3l5 4V5z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 010 7M18 6a8 8 0 010 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                    </span>
+                  </button>
+                {%- else -%}
+                  <div class="snt-vg__media--empty">
+                    <span class="snt-vg__empty-text">Add a video in the theme editor</span>
+                  </div>
+                {%- endif -%}
+
+                {%- if block.settings.caption != blank -%}
+                  {%- if block.settings.link != blank -%}
+                    <a href="{{ block.settings.link }}" class="snt-vg__caption snt-vg__caption--link">
+                      <span>{{ block.settings.caption | escape }}</span>
+                    </a>
+                  {%- else -%}
+                    <div class="snt-vg__caption">
+                      <span>{{ block.settings.caption | escape }}</span>
+                    </div>
+                  {%- endif -%}
+                {%- endif -%}
+              </div>
+            </div>
+          {%- endfor -%}
+        </div>
+
+        <button
+          type="button"
+          class="snt-vg__arrow snt-vg__arrow--next"
+          data-snt-vg-next
+          aria-label="Next videos"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+{%- style -%}
+  #snt-vg-{{ sid }}.snt-vg {
+    background: {{ section.settings.background }};
+    padding: {{ section.settings.padding_top }}px 0 {{ section.settings.padding_bottom }}px;
+  }
+  #snt-vg-{{ sid }} .snt-vg__inner {
+    max-width: var(--kyros-max-width, 1400px);
+    margin: 0 auto;
+    padding: 0 40px;
+    position: relative;
+  }
+  #snt-vg-{{ sid }} .snt-vg__header {
+    text-align: center;
+    margin-bottom: clamp(20px, 3vw, 36px);
+  }
+  #snt-vg-{{ sid }} .snt-vg__eyebrow {
+    font-family: var(--kyros-font-ui, 'DM Sans', sans-serif);
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--snt-accent, #c9a96e);
+    margin: 0 0 10px;
+  }
+  #snt-vg-{{ sid }} .snt-vg__title {
+    font-family: var(--kyros-font-display, 'Playfair Display', Georgia, serif);
+    font-size: clamp(24px, 3.5vw, 40px);
+    font-weight: 500;
+    margin: 0;
+    color: {{ section.settings.heading_color }};
+  }
+  #snt-vg-{{ sid }} .snt-vg__viewport {
+    position: relative;
+  }
+  #snt-vg-{{ sid }} .snt-vg__track {
+    display: flex;
+    gap: var(--snt-vg-gap, 16px);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 4px;
+  }
+  #snt-vg-{{ sid }} .snt-vg__track::-webkit-scrollbar {
+    display: none;
+  }
+  #snt-vg-{{ sid }} .snt-vg__card {
+    flex: 0 0 calc((100% - (var(--snt-vg-gap, 16px) * 3)) / 4);
+    scroll-snap-align: start;
+  }
+  #snt-vg-{{ sid }} .snt-vg__media {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 9 / 16;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #000;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    transition: box-shadow 0.3s ease, transform 0.3s ease;
+  }
+  #snt-vg-{{ sid }} .snt-vg__card:hover .snt-vg__media {
+    transform: scale(1.03);
+    box-shadow: 0 16px 38px rgba(0, 0, 0, 0.24);
+  }
+  #snt-vg-{{ sid }} .snt-vg__video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  #snt-vg-{{ sid }} .snt-vg__media--empty {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--kyros-color-bg-alt, #f4f2ee);
+  }
+  #snt-vg-{{ sid }} .snt-vg__empty-text {
+    font-family: var(--kyros-font-ui, 'DM Sans', sans-serif);
+    font-size: 12px;
+    color: var(--kyros-color-text-muted, #888580);
+    text-align: center;
+    padding: 0 12px;
+  }
+  #snt-vg-{{ sid }} .snt-vg__caption {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 36px 14px 14px;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0));
+    pointer-events: none;
+  }
+  #snt-vg-{{ sid }} .snt-vg__caption span {
+    font-family: var(--kyros-font-ui, 'DM Sans', sans-serif);
+    font-size: 13px;
+    line-height: 1.4;
+    color: #fff;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.4);
+  }
+  #snt-vg-{{ sid }} .snt-vg__caption--link {
+    text-decoration: none;
+    pointer-events: auto;
+    cursor: pointer;
+  }
+  #snt-vg-{{ sid }} .snt-vg__caption--link span {
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.2s ease;
+  }
+  #snt-vg-{{ sid }} .snt-vg__caption--link:hover span {
+    border-bottom-color: rgba(255, 255, 255, 0.85);
+  }
+  #snt-vg-{{ sid }} .snt-vg__sound {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 4;
+    width: 34px;
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.45);
+    color: #fff;
+    cursor: pointer;
+    -webkit-backdrop-filter: blur(2px);
+    backdrop-filter: blur(2px);
+    transition: background 0.2s ease, transform 0.2s ease;
+  }
+  #snt-vg-{{ sid }} .snt-vg__sound:hover {
+    background: rgba(0, 0, 0, 0.7);
+    transform: scale(1.08);
+  }
+  #snt-vg-{{ sid }} .snt-vg__sound svg {
+    width: 18px;
+    height: 18px;
+  }
+  #snt-vg-{{ sid }} .snt-vg__sound-icon {
+    position: absolute;
+    display: inline-flex;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+  #snt-vg-{{ sid }} .snt-vg__sound-icon--on {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  #snt-vg-{{ sid }} .snt-vg__sound.is-on .snt-vg__sound-icon--muted {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  #snt-vg-{{ sid }} .snt-vg__sound.is-on .snt-vg__sound-icon--on {
+    opacity: 1;
+    transform: scale(1);
+    color: #d4af37;
+  }
+  #snt-vg-{{ sid }} .snt-vg__arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 3;
+    width: 44px;
+    height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 50%;
+    background: #fff;
+    color: #1c1c1a;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease, opacity 0.2s ease;
+  }
+  #snt-vg-{{ sid }} .snt-vg__arrow:hover {
+    background: #d4af37;
+    color: #fff;
+  }
+  #snt-vg-{{ sid }} .snt-vg__arrow svg {
+    width: 22px;
+    height: 22px;
+  }
+  #snt-vg-{{ sid }} .snt-vg__arrow[hidden] {
+    display: none;
+  }
+  #snt-vg-{{ sid }} .snt-vg__arrow--prev {
+    left: 8px;
+  }
+  #snt-vg-{{ sid }} .snt-vg__arrow--next {
+    right: 8px;
+  }
+  @media screen and (max-width: 749px) {
+    #snt-vg-{{ sid }} .snt-vg__inner {
+      padding: 0 16px;
+    }
+    #snt-vg-{{ sid }} .snt-vg__card {
+      flex: 0 0 calc((100% - var(--snt-vg-gap, 16px)) / 2);
+    }
+    #snt-vg-{{ sid }} .snt-vg__arrow {
+      display: none;
+    }
+  }
+{%- endstyle -%}
+
+<script>
+  (function () {
+    var root = document.getElementById('snt-vg-{{ sid }}');
+    if (!root) return;
+
+    var track = root.querySelector('[data-snt-vg-track]');
+    var prev = root.querySelector('[data-snt-vg-prev]');
+    var next = root.querySelector('[data-snt-vg-next]');
+
+    var activeSoundVideo = null;
+
+    function safePlay(video) {
+      var p = video.play();
+      if (p && p.catch) p.catch(function () {});
+    }
+
+    /* Mute every video except an optional one to keep on */
+    function muteAll(except) {
+      root.querySelectorAll('[data-snt-vg-sound]').forEach(function (btn) {
+        var media = btn.closest('[data-snt-vg-media]');
+        var video = media && media.querySelector('[data-snt-vg-video]');
+        if (!video || video === except) return;
+        video.muted = true;
+        btn.classList.remove('is-on');
+        btn.setAttribute('aria-pressed', 'false');
+        btn.setAttribute('aria-label', 'Unmute video');
+      });
+    }
+
+    /* Sound toggle — only one video has sound at a time */
+    root.querySelectorAll('[data-snt-vg-sound]').forEach(function (btn) {
+      var media = btn.closest('[data-snt-vg-media]');
+      var video = media && media.querySelector('[data-snt-vg-video]');
+      if (!video) return;
+
+      btn.addEventListener('click', function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+
+        var turnOn = video.muted;
+        if (turnOn) {
+          muteAll(video);
+          video.muted = false;
+          activeSoundVideo = video;
+          safePlay(video);
+          btn.classList.add('is-on');
+          btn.setAttribute('aria-pressed', 'true');
+          btn.setAttribute('aria-label', 'Mute video');
+        } else {
+          video.muted = true;
+          if (activeSoundVideo === video) activeSoundVideo = null;
+          btn.classList.remove('is-on');
+          btn.setAttribute('aria-pressed', 'false');
+          btn.setAttribute('aria-label', 'Unmute video');
+        }
+      });
+    });
+
+    /* Hover play / leave pause (fine pointers) */
+    var canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    root.querySelectorAll('[data-snt-vg-media]').forEach(function (media) {
+      var video = media.querySelector('[data-snt-vg-video]');
+      if (!video) return;
+      if (canHover) {
+        media.addEventListener('mouseenter', function () {
+          safePlay(video);
+        });
+        media.addEventListener('mouseleave', function () {
+          /* keep the unmuted video playing even after the cursor leaves */
+          if (video === activeSoundVideo) return;
+          video.pause();
+          video.currentTime = 0;
+        });
+      }
+    });
+
+    /* Touch devices: autoplay the most visible cards */
+    if (!canHover && 'IntersectionObserver' in window) {
+      var io = new IntersectionObserver(
+        function (entries) {
+          entries.forEach(function (entry) {
+            var video = entry.target.querySelector('[data-snt-vg-video]');
+            if (!video) return;
+            if (entry.isIntersecting && entry.intersectionRatio > 0.6) {
+              var p = video.play();
+              if (p && p.catch) p.catch(function () {});
+            } else {
+              video.pause();
+            }
+          });
+        },
+        { threshold: [0, 0.6, 1] }
+      );
+      root.querySelectorAll('[data-snt-vg-media]').forEach(function (media) {
+        io.observe(media);
+      });
+    }
+
+    /* Arrow navigation */
+    if (track && prev && next) {
+      function scrollAmount() {
+        var card = track.querySelector('.snt-vg__card');
+        if (!card) return track.clientWidth;
+        var gap = parseInt(getComputedStyle(track).columnGap || getComputedStyle(track).gap || '16', 10) || 16;
+        return card.getBoundingClientRect().width + gap;
+      }
+
+      function updateArrows() {
+        var maxScroll = track.scrollWidth - track.clientWidth - 2;
+        prev.hidden = track.scrollLeft <= 2;
+        next.hidden = track.scrollLeft >= maxScroll;
+      }
+
+      prev.addEventListener('click', function () {
+        track.scrollBy({ left: -scrollAmount(), behavior: 'smooth' });
+      });
+      next.addEventListener('click', function () {
+        track.scrollBy({ left: scrollAmount(), behavior: 'smooth' });
+      });
+      track.addEventListener('scroll', updateArrows, { passive: true });
+      window.addEventListener('resize', updateArrows);
+      updateArrows();
+    }
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Video grid",
+  "tag": "section",
+  "class": "section-snt-video-grid",
+  "settings": [
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Eyebrow text",
+      "default": "Watch & Shop"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Feel the Reel"
+    },
+    {
+      "type": "range",
+      "id": "gap",
+      "min": 4,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "label": "Gap between cards",
+      "default": 16
+    },
+    {
+      "type": "header",
+      "content": "Colors & spacing"
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Text color",
+      "default": "#1c1c1a"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "Top padding",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom padding",
+      "default": 60
+    }
+  ],
+  "blocks": [
+    {
+      "type": "video",
+      "name": "Video",
+      "settings": [
+        {
+          "type": "video",
+          "id": "video",
+          "label": "Video",
+          "info": "Upload via Shopify Admin → Content → Files (or Settings → Files), then select it here."
+        },
+        {
+          "type": "text",
+          "id": "video_url",
+          "label": "External MP4 URL (optional)",
+          "info": "Used only if no video is selected above. Paste a direct .mp4 link."
+        },
+        {
+          "type": "text",
+          "id": "caption",
+          "label": "Caption (optional)"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Product / collection link",
+          "info": "The caption becomes a clickable link to this URL (opens in the same tab)."
+        }
+      ]
+    }
+  ],
+  "max_blocks": 8,
+  "presets": [
+    {
+      "name": "Video grid",
+      "blocks": [
+        { "type": "video" },
+        { "type": "video" },
+        { "type": "video" },
+        { "type": "video" }
+      ]
+    }
+  ]
+}
+{% endschema %}

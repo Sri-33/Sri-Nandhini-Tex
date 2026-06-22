@@ -1,0 +1,143 @@
+/* Sri Nandhini Tex — product page customer reviews */
+.snt-reviews {
+  padding: 80px 40px;
+  background: #faf7f2;
+  border-top: 1px solid #ddd0cc;
+}
+
+.snt-reviews__header {
+  text-align: center;
+  margin-bottom: 48px;
+}
+
+.snt-reviews__tag {
+  font-family: var(--kyros-font-ui, 'Jost', 'DM Sans', sans-serif);
+  font-size: 11px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: #c9a96e;
+  margin: 0 0 12px;
+}
+
+.snt-reviews__title {
+  font-family: 'Cormorant Garamond', var(--kyros-font-display, serif);
+  font-size: 42px;
+  font-weight: 300;
+  color: #000000;
+  margin: 0 0 16px;
+  line-height: 1.15;
+}
+
+.snt-reviews__rating-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-family: var(--kyros-font-ui, 'Jost', 'DM Sans', sans-serif);
+  font-size: 14px;
+  color: #7a6b7c;
+}
+
+.snt-reviews__stars {
+  color: #c9a96e;
+  font-size: 20px;
+  letter-spacing: 2px;
+  line-height: 1;
+}
+
+.snt-reviews__score {
+  font-weight: 500;
+  color: #000000;
+  font-size: 16px;
+}
+
+.snt-reviews__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  max-width: 1320px;
+  margin: 0 auto;
+}
+
+.snt-review-card {
+  background: #fff;
+  border: 1px solid #ddd0cc;
+  border-radius: 12px;
+  padding: 32px;
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.snt-review-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 40px rgba(61, 26, 62, 0.08);
+}
+
+.snt-review-card__stars {
+  color: #c9a96e;
+  font-size: 18px;
+  letter-spacing: 2px;
+  line-height: 1;
+  margin-bottom: 16px;
+}
+
+.snt-review-card__text {
+  font-family: 'Cormorant Garamond', var(--kyros-font-display, serif);
+  font-size: 17px;
+  font-style: italic;
+  color: #000000;
+  line-height: 1.7;
+  margin: 0 0 20px;
+}
+
+.snt-review-card__author {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 16px;
+  border-top: 1px solid #ddd0cc;
+}
+
+.snt-review-card__name {
+  font-family: 'Jost', var(--kyros-font-ui, 'DM Sans', sans-serif);
+  font-size: 13px;
+  font-weight: 500;
+  color: #000000;
+  letter-spacing: 0.5px;
+}
+
+.snt-review-card__source {
+  font-family: var(--kyros-font-ui, 'Jost', 'DM Sans', sans-serif);
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: #c9a96e;
+}
+
+.snt-review-card__source::before {
+  content: 'G ';
+  font-weight: 700;
+  color: #4285f4;
+}
+
+@media screen and (max-width: 990px) {
+  .snt-reviews__grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media screen and (max-width: 768px) {
+  .snt-reviews {
+    padding: 48px 16px;
+  }
+
+  .snt-reviews__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .snt-reviews__title {
+    font-size: 32px;
+  }
+}

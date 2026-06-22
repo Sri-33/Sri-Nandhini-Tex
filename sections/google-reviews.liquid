@@ -1,0 +1,406 @@
+{%- liquid
+  assign sid = section.id | replace: '_', '' | replace: '-', ''
+-%}
+
+{%- capture star_full -%}<svg class="snt-gr__star is-full" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.26L21 9.27l-4.7 4.32L17.5 22 12 18.27 6.5 22l1.2-8.41L3 9.27l6.1-1.01L12 2z"/></svg>{%- endcapture -%}
+{%- capture star_empty -%}<svg class="snt-gr__star is-empty" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.26L21 9.27l-4.7 4.32L17.5 22 12 18.27 6.5 22l1.2-8.41L3 9.27l6.1-1.01L12 2z"/></svg>{%- endcapture -%}
+
+<section
+  id="snt-gr-{{ sid }}"
+  class="snt-gr"
+  style="--snt-gr-cols: {{ section.settings.columns }};"
+>
+  <div class="snt-gr__inner">
+    <div class="snt-gr__summary">
+      <span class="snt-gr__g" aria-hidden="true">
+        <span style="color:#4285F4;">G</span><span style="color:#EA4335;">o</span><span style="color:#FBBC05;">o</span><span style="color:#4285F4;">g</span><span style="color:#34A853;">l</span><span style="color:#EA4335;">e</span>
+      </span>
+      <p class="snt-gr__summary-label">{{ section.settings.summary_label | escape }}</p>
+      <div class="snt-gr__summary-rating">
+        <span class="snt-gr__rating-num">{{ section.settings.overall_rating }}</span>
+        <span class="snt-gr__stars" role="img" aria-label="{{ section.settings.overall_rating }} out of 5 stars">
+          {%- assign rounded = section.settings.overall_rating | round -%}
+          {%- for i in (1..5) -%}
+            {%- if i <= rounded -%}{{ star_full }}{%- else -%}{{ star_empty }}{%- endif -%}
+          {%- endfor -%}
+        </span>
+      </div>
+      <p class="snt-gr__count">{{ section.settings.total_reviews }}</p>
+      {%- if section.settings.review_link != blank -%}
+        <a href="{{ section.settings.review_link }}" class="snt-gr__cta" target="_blank" rel="noopener">
+          {{ section.settings.review_link_label | default: 'Write a review' | escape }}
+        </a>
+      {%- endif -%}
+    </div>
+
+    {%- if section.blocks.size > 0 -%}
+      <div class="snt-gr__grid">
+        {%- for block in section.blocks -%}
+          {%- assign rating = block.settings.rating | plus: 0 -%}
+          <article class="snt-gr__card" {{ block.shopify_attributes }}>
+            <header class="snt-gr__card-head">
+              <span class="snt-gr__avatar" aria-hidden="true">
+                {%- if block.settings.avatar != blank -%}
+                  {{ block.settings.avatar | image_url: width: 96 | image_tag: loading: 'lazy', class: 'snt-gr__avatar-img', alt: block.settings.author | escape }}
+                {%- else -%}
+                  {{ block.settings.author | slice: 0 | upcase }}
+                {%- endif -%}
+              </span>
+              <div class="snt-gr__card-meta">
+                <p class="snt-gr__author">{{ block.settings.author | escape }}</p>
+                {%- if block.settings.date != blank -%}
+                  <p class="snt-gr__date">{{ block.settings.date | escape }}</p>
+                {%- endif -%}
+              </div>
+              <span class="snt-gr__g-badge" aria-hidden="true">G</span>
+            </header>
+            <span class="snt-gr__stars snt-gr__stars--card" role="img" aria-label="{{ rating }} out of 5 stars">
+              {%- for i in (1..5) -%}
+                {%- if i <= rating -%}{{ star_full }}{%- else -%}{{ star_empty }}{%- endif -%}
+              {%- endfor -%}
+            </span>
+            {%- if block.settings.text != blank -%}
+              <p class="snt-gr__text">{{ block.settings.text | escape }}</p>
+            {%- endif -%}
+          </article>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+{%- style -%}
+  #snt-gr-{{ sid }}.snt-gr {
+    background: {{ section.settings.background }};
+    padding: {{ section.settings.padding_top }}px 20px {{ section.settings.padding_bottom }}px;
+  }
+  #snt-gr-{{ sid }} .snt-gr__inner {
+    max-width: var(--kyros-max-width, 1400px);
+    margin: 0 auto;
+  }
+  #snt-gr-{{ sid }} .snt-gr__summary {
+    text-align: center;
+    margin-bottom: clamp(28px, 4vw, 48px);
+  }
+  #snt-gr-{{ sid }} .snt-gr__g {
+    font-family: Arial, sans-serif;
+    font-size: clamp(24px, 4vw, 34px);
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+  #snt-gr-{{ sid }} .snt-gr__summary-label {
+    font-family: var(--kyros-font-ui, 'DM Sans', sans-serif);
+    font-size: 13px;
+    letter-spacing: 0.06em;
+    color: {{ section.settings.text_color }};
+    opacity: 0.7;
+    margin: 6px 0 14px;
+  }
+  #snt-gr-{{ sid }} .snt-gr__summary-rating {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+  #snt-gr-{{ sid }} .snt-gr__rating-num {
+    font-family: var(--kyros-font-display, 'Playfair Display', Georgia, serif);
+    font-size: clamp(28px, 4vw, 40px);
+    font-weight: 600;
+    color: {{ section.settings.text_color }};
+    line-height: 1;
+  }
+  #snt-gr-{{ sid }} .snt-gr__stars {
+    display: inline-flex;
+    gap: 2px;
+  }
+  #snt-gr-{{ sid }} .snt-gr__star {
+    width: 22px;
+    height: 22px;
+  }
+  #snt-gr-{{ sid }} .snt-gr__star.is-full {
+    fill: #fbbc05;
+  }
+  #snt-gr-{{ sid }} .snt-gr__star.is-empty {
+    fill: #dcdcdc;
+  }
+  #snt-gr-{{ sid }} .snt-gr__count {
+    font-family: var(--kyros-font-ui, 'DM Sans', sans-serif);
+    font-size: 13px;
+    color: {{ section.settings.text_color }};
+    opacity: 0.6;
+    margin: 12px 0 0;
+  }
+  #snt-gr-{{ sid }} .snt-gr__cta {
+    display: inline-block;
+    margin-top: 18px;
+    padding: 11px 26px;
+    font-family: var(--kyros-font-ui, 'DM Sans', sans-serif);
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: #fff;
+    background: {{ section.settings.button_color }};
+    border-radius: 100px;
+    transition: opacity 0.2s ease;
+  }
+  #snt-gr-{{ sid }} .snt-gr__cta:hover {
+    opacity: 0.85;
+  }
+  #snt-gr-{{ sid }} .snt-gr__grid {
+    display: grid;
+    grid-template-columns: repeat(var(--snt-gr-cols, 3), minmax(0, 1fr));
+    gap: 20px;
+  }
+  #snt-gr-{{ sid }} .snt-gr__card {
+    background: {{ section.settings.card_background }};
+    border: 1px solid color-mix(in srgb, {{ section.settings.text_color }} 12%, transparent);
+    border-radius: 16px;
+    padding: 22px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.04);
+  }
+  #snt-gr-{{ sid }} .snt-gr__card-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  #snt-gr-{{ sid }} .snt-gr__avatar {
+    flex: 0 0 auto;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: {{ section.settings.button_color }};
+    color: #fff;
+    font-family: var(--kyros-font-ui, 'DM Sans', sans-serif);
+    font-weight: 600;
+    font-size: 18px;
+  }
+  #snt-gr-{{ sid }} .snt-gr__avatar-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  #snt-gr-{{ sid }} .snt-gr__card-meta {
+    flex: 1;
+    min-width: 0;
+  }
+  #snt-gr-{{ sid }} .snt-gr__author {
+    font-family: var(--kyros-font-ui, 'DM Sans', sans-serif);
+    font-weight: 600;
+    font-size: 14px;
+    color: {{ section.settings.text_color }};
+    margin: 0;
+  }
+  #snt-gr-{{ sid }} .snt-gr__date {
+    font-size: 12px;
+    color: {{ section.settings.text_color }};
+    opacity: 0.55;
+    margin: 2px 0 0;
+  }
+  #snt-gr-{{ sid }} .snt-gr__g-badge {
+    flex: 0 0 auto;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 1px solid #e0e0e0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: Arial, sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    color: #4285F4;
+    background: #fff;
+  }
+  #snt-gr-{{ sid }} .snt-gr__stars--card .snt-gr__star {
+    width: 16px;
+    height: 16px;
+  }
+  #snt-gr-{{ sid }} .snt-gr__text {
+    font-family: var(--kyros-font-ui, 'DM Sans', sans-serif);
+    font-size: 14px;
+    line-height: 1.6;
+    color: {{ section.settings.text_color }};
+    opacity: 0.85;
+    margin: 12px 0 0;
+  }
+  @media screen and (max-width: 989px) {
+    #snt-gr-{{ sid }} .snt-gr__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media screen and (max-width: 649px) {
+    #snt-gr-{{ sid }} .snt-gr__grid {
+      display: flex;
+      grid-template-columns: none;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+      gap: 14px;
+      padding-bottom: 12px;
+      scrollbar-width: none;
+    }
+    #snt-gr-{{ sid }} .snt-gr__grid::-webkit-scrollbar {
+      display: none;
+    }
+    #snt-gr-{{ sid }} .snt-gr__card {
+      flex: 0 0 82%;
+      scroll-snap-align: start;
+    }
+  }
+{%- endstyle -%}
+
+{% schema %}
+{
+  "name": "Google reviews",
+  "tag": "section",
+  "class": "section-snt-google-reviews",
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Reviews are added manually as blocks. Update the summary numbers to match your Google Business profile."
+    },
+    {
+      "type": "text",
+      "id": "summary_label",
+      "label": "Summary label",
+      "default": "Based on verified Google reviews"
+    },
+    {
+      "type": "text",
+      "id": "overall_rating",
+      "label": "Overall rating (0–5)",
+      "default": "4.9"
+    },
+    {
+      "type": "text",
+      "id": "total_reviews",
+      "label": "Total reviews text",
+      "default": "Rated by 250+ happy customers"
+    },
+    {
+      "type": "url",
+      "id": "review_link",
+      "label": "Review link (Google profile)"
+    },
+    {
+      "type": "text",
+      "id": "review_link_label",
+      "label": "Review button label",
+      "default": "Write a review"
+    },
+    {
+      "type": "range",
+      "id": "columns",
+      "min": 1,
+      "max": 4,
+      "step": 1,
+      "label": "Columns (desktop)",
+      "default": 3
+    },
+    {
+      "type": "header",
+      "content": "Colors & spacing"
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Section background",
+      "default": "#faf8f4"
+    },
+    {
+      "type": "color",
+      "id": "card_background",
+      "label": "Card background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#1c1c1a"
+    },
+    {
+      "type": "color",
+      "id": "button_color",
+      "label": "Accent / button color",
+      "default": "#c9a96e"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "Top padding",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom padding",
+      "default": 64
+    }
+  ],
+  "blocks": [
+    {
+      "type": "review",
+      "name": "Review",
+      "settings": [
+        {
+          "type": "text",
+          "id": "author",
+          "label": "Author name",
+          "default": "Customer name"
+        },
+        {
+          "type": "image_picker",
+          "id": "avatar",
+          "label": "Author photo (optional)"
+        },
+        {
+          "type": "range",
+          "id": "rating",
+          "min": 1,
+          "max": 5,
+          "step": 1,
+          "label": "Star rating",
+          "default": 5
+        },
+        {
+          "type": "text",
+          "id": "date",
+          "label": "Date",
+          "default": "2 weeks ago"
+        },
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "Review text",
+          "default": "Beautiful sarees and excellent quality. The delivery was quick and the packaging was lovely. Highly recommend!"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 8,
+  "presets": [
+    {
+      "name": "Google reviews",
+      "blocks": [
+        { "type": "review" },
+        { "type": "review" },
+        { "type": "review" }
+      ]
+    }
+  ]
+}
+{% endschema %}

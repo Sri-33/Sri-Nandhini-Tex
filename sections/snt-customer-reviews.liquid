@@ -1,0 +1,271 @@
+{{ 'snt-customer-reviews.css' | asset_url | stylesheet_tag }}
+
+<div class="snt-reviews" id="snt-reviews-{{ section.id }}">
+  <div class="snt-reviews__header">
+    <p class="snt-reviews__tag">
+      {% if section.settings.eyebrow != blank -%}
+        {{- section.settings.eyebrow | escape -}}
+      {%- else -%}
+        — CUSTOMER LOVE —
+      {%- endif %}
+    </p>
+    <h2 class="snt-reviews__title">
+      {% if section.settings.heading != blank -%}
+        {{- section.settings.heading | escape -}}
+      {%- else -%}
+        What Our Customers Say
+      {%- endif %}
+    </h2>
+    <div class="snt-reviews__rating-summary">
+      <span class="snt-reviews__stars" aria-hidden="true">
+        {% if section.settings.stars_display != blank -%}
+          {{- section.settings.stars_display -}}
+        {%- else -%}
+          ★★★★★
+        {%- endif %}
+      </span>
+      <span class="snt-reviews__score">
+        {% if section.settings.score_label != blank -%}
+          {{- section.settings.score_label | escape -}}
+        {%- else -%}
+          4.9 / 5
+        {%- endif %}
+      </span>
+      <span class="snt-reviews__count">
+        {% if section.settings.count_label != blank -%}
+          {{- section.settings.count_label | escape -}}
+        {%- else -%}
+          Based on 200+ Reviews
+        {%- endif %}
+      </span>
+    </div>
+  </div>
+
+  <div class="snt-reviews__grid">
+    {%- liquid
+      assign has_review_blocks = false
+      for block in section.blocks
+        if block.type == 'review'
+          assign has_review_blocks = true
+        endif
+      endfor
+    -%}
+    {% if has_review_blocks %}
+      {% for block in section.blocks %}
+        {% if block.type == 'review' %}
+          <div class="snt-review-card" {{ block.shopify_attributes }}>
+            <div class="snt-review-card__stars" aria-hidden="true">{{ block.settings.stars | default: '★★★★★' }}</div>
+            <p class="snt-review-card__text">{{ block.settings.quote | escape }}</p>
+            <div class="snt-review-card__author">
+              <span class="snt-review-card__name">{{ block.settings.customer_name | escape }}</span>
+              <span class="snt-review-card__source">{{ block.settings.source_label | default: 'Google Review' | escape }}</span>
+            </div>
+          </div>
+        {% endif %}
+      {% endfor %}
+    {% else %}
+      <div class="snt-review-card">
+        <div class="snt-review-card__stars" aria-hidden="true">★★★★★</div>
+        <p class="snt-review-card__text">
+          "Very good customer service and collections of sarees...ordered 2 sarees and soft are perfect... saadi are
+          beautifully good."
+        </p>
+        <div class="snt-review-card__author">
+          <span class="snt-review-card__name">Haripriya Kannan</span>
+          <span class="snt-review-card__source">Google Review</span>
+        </div>
+      </div>
+
+      <div class="snt-review-card">
+        <div class="snt-review-card__stars" aria-hidden="true">★★★★★</div>
+        <p class="snt-review-card__text">
+          "Excellent quality sarees at very affordable prices. The packaging was perfect and delivery was super fast.
+          Will definitely order again!"
+        </p>
+        <div class="snt-review-card__author">
+          <span class="snt-review-card__name">Preethi S</span>
+          <span class="snt-review-card__source">Google Review</span>
+        </div>
+      </div>
+
+      <div class="snt-review-card">
+        <div class="snt-review-card__stars" aria-hidden="true">★★★★★</div>
+        <p class="snt-review-card__text">
+          "I bought a bridal saree for my daughter's wedding. The quality is outstanding and the colour is exactly as
+          shown. Highly recommended!"
+        </p>
+        <div class="snt-review-card__author">
+          <span class="snt-review-card__name">Lakshmi Devi</span>
+          <span class="snt-review-card__source">Google Review</span>
+        </div>
+      </div>
+
+      <div class="snt-review-card">
+        <div class="snt-review-card__stars" aria-hidden="true">★★★★★</div>
+        <p class="snt-review-card__text">
+          "Direct manufacturer price is amazing! Got 3 silk sarees for my family function. Everyone loved the quality.
+          Thank you Sri Nandhini Tex!"
+        </p>
+        <div class="snt-review-card__author">
+          <span class="snt-review-card__name">Meena R</span>
+          <span class="snt-review-card__source">Google Review</span>
+        </div>
+      </div>
+
+      <div class="snt-review-card">
+        <div class="snt-review-card__stars" aria-hidden="true">★★★★★</div>
+        <p class="snt-review-card__text">
+          "Best saree shop in Elampillai! The Vairaoosi collection is truly special. Very authentic and beautifully
+          crafted. COD option made it easy."
+        </p>
+        <div class="snt-review-card__author">
+          <span class="snt-review-card__name">Kavitha M</span>
+          <span class="snt-review-card__source">Google Review</span>
+        </div>
+      </div>
+
+      <div class="snt-review-card">
+        <div class="snt-review-card__stars" aria-hidden="true">★★★★★</div>
+        <p class="snt-review-card__text">
+          "Ordered silver bridal saree online. The zari work is beautiful and fabric is premium quality. Delivered in 2
+          days. Will order more!"
+        </p>
+        <div class="snt-review-card__author">
+          <span class="snt-review-card__name">Anitha P</span>
+          <span class="snt-review-card__source">Google Review</span>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "SNT customer reviews",
+  "tag": "section",
+  "class": "section",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "— CUSTOMER LOVE —"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "What Our Customers Say"
+    },
+    {
+      "type": "text",
+      "id": "stars_display",
+      "label": "Star characters (display)",
+      "default": "★★★★★",
+      "info": "Plain text stars for the summary row."
+    },
+    {
+      "type": "text",
+      "id": "score_label",
+      "label": "Score text",
+      "default": "4.9 / 5"
+    },
+    {
+      "type": "text",
+      "id": "count_label",
+      "label": "Review count text",
+      "default": "Based on 200+ Reviews"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "review",
+      "name": "Review",
+      "settings": [
+        {
+          "type": "text",
+          "id": "stars",
+          "label": "Stars",
+          "default": "★★★★★"
+        },
+        {
+          "type": "textarea",
+          "id": "quote",
+          "label": "Quote",
+          "default": "Excellent quality and service."
+        },
+        {
+          "type": "text",
+          "id": "customer_name",
+          "label": "Customer name",
+          "default": "Customer"
+        },
+        {
+          "type": "text",
+          "id": "source_label",
+          "label": "Source",
+          "default": "Google Review"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "SNT customer reviews",
+      "blocks": [
+        {
+          "type": "review",
+          "settings": {
+            "quote": "Very good customer service and collections of sarees...ordered 2 sarees and soft are perfect... saadi are beautifully good.",
+            "customer_name": "Haripriya Kannan",
+            "source_label": "Google Review"
+          }
+        },
+        {
+          "type": "review",
+          "settings": {
+            "quote": "Excellent quality sarees at very affordable prices. The packaging was perfect and delivery was super fast. Will definitely order again!",
+            "customer_name": "Preethi S",
+            "source_label": "Google Review"
+          }
+        },
+        {
+          "type": "review",
+          "settings": {
+            "quote": "I bought a bridal saree for my daughter's wedding. The quality is outstanding and the colour is exactly as shown. Highly recommended!",
+            "customer_name": "Lakshmi Devi",
+            "source_label": "Google Review"
+          }
+        },
+        {
+          "type": "review",
+          "settings": {
+            "quote": "Direct manufacturer price is amazing! Got 3 silk sarees for my family function. Everyone loved the quality. Thank you Sri Nandhini Tex!",
+            "customer_name": "Meena R",
+            "source_label": "Google Review"
+          }
+        },
+        {
+          "type": "review",
+          "settings": {
+            "quote": "Best saree shop in Elampillai! The Vairaoosi collection is truly special. Very authentic and beautifully crafted. COD option made it easy.",
+            "customer_name": "Kavitha M",
+            "source_label": "Google Review"
+          }
+        },
+        {
+          "type": "review",
+          "settings": {
+            "quote": "Ordered silver bridal saree online. The zari work is beautiful and fabric is premium quality. Delivered in 2 days. Will order more!",
+            "customer_name": "Anitha P",
+            "source_label": "Google Review"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

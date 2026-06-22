@@ -1,0 +1,233 @@
+{{ 'snt-wishlist.css' | asset_url | stylesheet_tag }}
+
+<div class="snt-wishlist-page page-width">
+  <header class="snt-wishlist-page__header">
+    <h1 class="snt-wishlist-page__title">{{ page.title | default: 'My Wishlist' }}</h1>
+    {%- if page.content != blank -%}
+      <div class="snt-wishlist-page__rte rte">{{ page.content }}</div>
+    {%- endif -%}
+  </header>
+
+  <div class="snt-wishlist-page__empty" data-snt-wishlist-empty hidden>
+    <p>Your wishlist is empty.</p>
+    <a href="{{ routes.all_products_collection_url }}" class="snt-wishlist-page__shop-btn">Continue shopping</a>
+  </div>
+
+  <div class="snt-wishlist-page__grid" data-snt-wishlist-grid></div>
+</div>
+
+<style>
+  .snt-wishlist-page {
+    padding: clamp(32px, 5vw, 64px) 20px;
+  }
+  .snt-wishlist-page__header {
+    text-align: center;
+    margin-bottom: clamp(24px, 4vw, 44px);
+  }
+  .snt-wishlist-page__title {
+    font-family: var(--kyros-font-display, 'Playfair Display', Georgia, serif);
+    font-size: clamp(28px, 4vw, 44px);
+    margin: 0 0 8px;
+  }
+  .snt-wishlist-page__grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(14px, 2vw, 24px);
+  }
+  @media screen and (max-width: 989px) {
+    .snt-wishlist-page__grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  @media screen and (max-width: 749px) {
+    .snt-wishlist-page__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .snt-wishlist-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    border: 1px solid var(--kyros-color-border, #e8e5e0);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  .snt-wishlist-card__media {
+    display: block;
+    aspect-ratio: 3 / 4;
+    overflow: hidden;
+    background: var(--kyros-color-bg-alt, #f4f2ee);
+  }
+  .snt-wishlist-card__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .snt-wishlist-card__body {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 14px 14px 16px;
+    flex: 1;
+  }
+  .snt-wishlist-card__title {
+    font-family: var(--kyros-font-ui, 'DM Sans', sans-serif);
+    font-size: 14px;
+    line-height: 1.35;
+    color: var(--kyros-color-text, #1c1c1a);
+    margin: 0;
+    text-decoration: none;
+  }
+  .snt-wishlist-card__price {
+    font-family: var(--kyros-font-ui, 'DM Sans', sans-serif);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--kyros-color-text, #1c1c1a);
+  }
+  .snt-wishlist-card__cta {
+    margin-top: auto;
+    display: inline-block;
+    text-align: center;
+    padding: 10px 14px;
+    font-family: var(--kyros-font-ui, 'DM Sans', sans-serif);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: #fff;
+    background: var(--kyros-color-text, #1c1c1a);
+    border-radius: 100px;
+  }
+  .snt-wishlist-card__cta:hover {
+    background: #d4af37;
+  }
+  .snt-wishlist-card__remove {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 2;
+    width: 30px;
+    height: 30px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.95);
+    box-shadow: 0 1px 6px rgba(0, 0, 0, 0.14);
+    color: #1c1c1a;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .snt-wishlist-card__remove:hover {
+    color: #d4af37;
+  }
+  .snt-wishlist-page__empty {
+    text-align: center;
+    padding: 40px 0;
+    font-family: var(--kyros-font-ui, 'DM Sans', sans-serif);
+    color: var(--kyros-color-text-muted, #888580);
+  }
+  .snt-wishlist-page__shop-btn {
+    display: inline-block;
+    margin-top: 16px;
+    padding: 12px 28px;
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: #fff;
+    background: var(--kyros-color-text, #1c1c1a);
+    border-radius: 100px;
+  }
+</style>
+
+<script>
+  (function () {
+    var STORAGE_KEY = 'snt_wishlist';
+    var grid = document.querySelector('[data-snt-wishlist-grid]');
+    var empty = document.querySelector('[data-snt-wishlist-empty]');
+    if (!grid) return;
+
+    function readList() {
+      try {
+        var raw = window.localStorage.getItem(STORAGE_KEY);
+        var parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function writeList(list) {
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      } catch (e) {}
+    }
+
+    function escapeHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function render() {
+      var list = readList();
+      grid.innerHTML = '';
+
+      if (!list.length) {
+        if (empty) empty.hidden = false;
+        return;
+      }
+      if (empty) empty.hidden = true;
+
+      list.forEach(function (item) {
+        if (!item || !item.handle) return;
+        var url = item.url || ('/products/' + item.handle);
+        var card = document.createElement('div');
+        card.className = 'snt-wishlist-card';
+        card.innerHTML =
+          '<button type="button" class="snt-wishlist-card__remove" data-remove="' +
+          escapeHtml(item.handle) +
+          '" aria-label="Remove from wishlist">&times;</button>' +
+          '<a class="snt-wishlist-card__media" href="' + escapeHtml(url) + '">' +
+          (item.image ? '<img src="' + escapeHtml(item.image) + '" alt="' + escapeHtml(item.title) + '" loading="lazy">' : '') +
+          '</a>' +
+          '<div class="snt-wishlist-card__body">' +
+          '<a class="snt-wishlist-card__title" href="' + escapeHtml(url) + '">' + escapeHtml(item.title) + '</a>' +
+          (item.price ? '<span class="snt-wishlist-card__price">' + escapeHtml(item.price) + '</span>' : '') +
+          '<a class="snt-wishlist-card__cta" href="' + escapeHtml(url) + '">View Product</a>' +
+          '</div>';
+        grid.appendChild(card);
+      });
+    }
+
+    grid.addEventListener('click', function (event) {
+      var btn = event.target.closest('[data-remove]');
+      if (!btn) return;
+      var handle = btn.getAttribute('data-remove');
+      var list = readList().filter(function (item) {
+        return item && item.handle !== handle;
+      });
+      writeList(list);
+      render();
+      document.dispatchEvent(
+        new CustomEvent('snt:wishlist:change', { detail: { count: list.length, list: list } })
+      );
+    });
+
+    document.addEventListener('snt:wishlist:change', render);
+
+    if (document.readyState !== 'loading') {
+      render();
+    } else {
+      document.addEventListener('DOMContentLoaded', render);
+    }
+  })();
+</script>

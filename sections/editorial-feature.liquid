@@ -1,0 +1,198 @@
+{%- liquid
+  assign image_first = true
+  if section.settings.image_position == 'right'
+    assign image_first = false
+  endif
+-%}
+
+<section class="kyros-editorial">
+  <div class="kyros-editorial__grid {% if image_first == false %}kyros-editorial__grid--flip{% endif %}">
+    <div class="kyros-editorial__media">
+      {%- if section.settings.image != blank -%}
+        <img
+          src="{{ section.settings.image | image_url: width: 1200 }}"
+          alt="{{ section.settings.image.alt | escape }}"
+          width="{{ section.settings.image.width }}"
+          height="{{ section.settings.image.width | divided_by: section.settings.image.aspect_ratio }}"
+          loading="lazy"
+          class="kyros-editorial__img"
+        >
+      {%- else -%}
+        <div
+          class="kyros-editorial__img kyros-editorial__img--gradient-fallback"
+          role="img"
+          aria-label="{{ section.settings.placeholder_alt | default: 'Sri Nandhini Tex' | escape }}"
+        ></div>
+      {%- endif -%}
+    </div>
+    <div class="kyros-editorial__text">
+      {%- if section.settings.eyebrow != blank -%}
+        <p class="kyros-editorial__eyebrow">{{ section.settings.eyebrow | escape }}</p>
+      {%- endif -%}
+      {%- if section.settings.heading != blank -%}
+        <h2 class="kyros-editorial__heading">{{ section.settings.heading | newline_to_br }}</h2>
+      {%- endif -%}
+      <div class="kyros-editorial__body rte">{{ section.settings.body }}</div>
+      {%- if section.settings.cta_label != blank and section.settings.cta_link != blank -%}
+        <a href="{{ section.settings.cta_link }}" class="kyros-editorial__cta">{{ section.settings.cta_label | escape }}</a>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+<style>
+  .kyros-editorial {
+    display: block;
+    clear: both;
+    margin-bottom: 0;
+    position: relative;
+    z-index: auto;
+  }
+  .kyros-editorial__grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    min-height: 480px;
+  }
+  @media screen and (min-width: 990px) {
+    .kyros-editorial__grid {
+      grid-template-columns: 3fr 2fr;
+    }
+    .kyros-editorial__grid--flip .kyros-editorial__media {
+      grid-column: 2;
+    }
+    .kyros-editorial__grid--flip .kyros-editorial__text {
+      grid-column: 1;
+      grid-row: 1;
+    }
+  }
+  .kyros-editorial__media {
+    min-height: 480px;
+    display: flex;
+    align-items: stretch;
+  }
+  .kyros-editorial__img,
+  .kyros-editorial__ph {
+    width: 100%;
+    height: 100%;
+    min-height: 500px;
+    object-fit: cover;
+  }
+  .kyros-editorial__img--gradient-fallback {
+    min-height: 500px;
+    background: linear-gradient(135deg, #0a0a0a 0%, #000000 100%);
+    object-fit: unset;
+  }
+  .kyros-editorial__ph {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+  }
+  .kyros-editorial__ph-label {
+    font-family: var(--kyros-font-ui, 'DM Sans', sans-serif);
+    font-size: 11px;
+    color: #ccc;
+    text-align: center;
+    padding: 24px;
+    margin: 0;
+  }
+  .kyros-editorial__text {
+    background: var(--kyros-color-bg-alt, #f4f2ee);
+    padding: 48px 40px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  @media screen and (min-width: 990px) {
+    .kyros-editorial__text {
+      padding: 80px 56px;
+    }
+  }
+  .kyros-editorial__eyebrow {
+    font-family: var(--kyros-font-ui, 'DM Sans', sans-serif);
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--kyros-color-text-light, #b8b5b0);
+    margin: 0 0 16px;
+  }
+  .kyros-editorial__heading {
+    font-family: var(--kyros-font-display, 'Playfair Display', serif);
+    font-size: clamp(32px, 5vw, 48px);
+    font-style: italic;
+    font-weight: 400;
+    line-height: 1.1;
+    color: var(--kyros-color-text, #1c1c1a);
+    margin: 0 0 20px;
+  }
+  .kyros-editorial__body {
+    font-family: var(--kyros-font-ui, 'DM Sans', sans-serif);
+    font-size: 15px;
+    line-height: 1.8;
+    color: var(--kyros-color-text-muted, #888580);
+    max-width: 420px;
+    margin-bottom: 24px;
+  }
+  .kyros-editorial__cta {
+    font-family: var(--kyros-font-ui, 'DM Sans', sans-serif);
+    font-size: 13px;
+    color: var(--kyros-color-text, #1c1c1a);
+    text-decoration: none;
+    border-bottom: 1px solid var(--kyros-color-text, #1c1c1a);
+    align-self: flex-start;
+    padding-bottom: 2px;
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Editorial feature",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    {
+      "type": "select",
+      "id": "image_position",
+      "label": "Image position (desktop)",
+      "options": [
+        { "value": "left", "label": "Image left" },
+        { "value": "right", "label": "Image right" }
+      ],
+      "default": "left"
+    },
+    { "type": "image_picker", "id": "image", "label": "Image" },
+    {
+      "type": "select",
+      "id": "placeholder_fallback",
+      "label": "Placeholder image (when none set)",
+      "options": [
+        { "value": "saree_hero", "label": "Saree hero" },
+        { "value": "editorial_banner", "label": "Editorial banner (second style)" }
+      ],
+      "default": "saree_hero"
+    },
+    {
+      "type": "text",
+      "id": "placeholder_alt",
+      "label": "Placeholder image alt text",
+      "default": "Sri Nandhini Tex"
+    },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "New Season" },
+    {
+      "type": "textarea",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Crafted for\nEvery Occasion"
+    },
+    {
+      "type": "richtext",
+      "id": "body",
+      "label": "Body",
+      "default": "<p>Thoughtfully made pieces for celebrations, workdays, and everything between.</p>"
+    },
+    { "type": "text", "id": "cta_label", "label": "CTA label", "default": "Shop the edit →" },
+    { "type": "url", "id": "cta_link", "label": "CTA link" }
+  ],
+  "presets": [{ "name": "Editorial feature" }]
+}
+{% endschema %}

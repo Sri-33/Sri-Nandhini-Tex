@@ -1,0 +1,12 @@
+{% comment %}
+  @param product {Object}
+{% endcomment %}
+<nav class="kyros-product-breadcrumb" aria-label="Breadcrumb">
+  <a href="{{ routes.root_url }}">Home</a>
+  {%- if product.collections.first -%}
+    <span aria-hidden="true"> / </span>
+    <a href="{{ product.collections.first.url }}">{{ product.collections.first.title | escape }}</a>
+  {%- endif -%}
+  <span aria-hidden="true"> / </span>
+  <span>{{ product.title | escape }}</span>
+</nav>
